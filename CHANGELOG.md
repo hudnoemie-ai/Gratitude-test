@@ -1,0 +1,390 @@
+# Gratitude
+
+## À venir
+- Piste : couper les notifications d'un groupe précis
+- Tester à deux comptes : temps réel, partage, Secret Santa, suppression de compte
+- Remplacer les liens Youpili de « Mes envies » par les vrais liens des boutiques
+- Ajouter le fichier du schéma de base de données au dépôt
+- Traiter les avertissements de sécurité de Supabase
+- Piste : choisir par groupe si la section Maison est visible
+
+## 0.60 — 2026-12-16 — Fiche perso mise en avant
+### Nouveautés
+- Après la création du compte, une dernière étape explique à quoi sert la fiche perso et propose de la remplir tout de suite ou plus tard.
+- Tant que la fiche est vide, une carte sur l'accueil invite à la remplir ; un seul champ rempli suffit pour qu'elle disparaisse.
+
+## 0.59 — 2026-12-16 — Retrait de la recherche
+### Correctifs
+- La barre de recherche dans les listes est retirée : elle n'était pas assez claire à l'usage.
+
+## 0.58 — 2026-12-16 — Supprimer avec « Annuler »
+### Nouveautés
+- Supprimer un cadeau, une liste ou un groupe est immédiat et affiche un bouton « Annuler » pendant quelques secondes, à la place de la fenêtre de confirmation. Les actions qui engagent d’autres personnes gardent leur confirmation.
+
+## 0.57 — 2026-12-16 — Guide pour bien démarrer
+### Nouveautés
+- Une carte « Pour bien démarrer » en haut de l’accueil propose trois étapes : ajouter un cadeau, rejoindre ou créer un groupe, partager une liste. Elles se cochent toutes seules, la carte disparaît quand tout est fait et peut se fermer avec la croix.
+
+## 0.56 — 2026-12-16 — Notifications vers le bon écran
+### Nouveautés
+- Toucher une notification du téléphone ouvre le cadeau concerné, la liste, ou l’écran Groupes pour une invitation.
+
+### Correctifs
+- Le service worker retrouve sa liste de fichiers à garder en cache, qui avait disparu depuis la 0.50 : l’installation hors ligne et les notifications fonctionnent à nouveau sur les nouveaux appareils.
+
+## 0.55 — 2026-12-16 — Recherche dans les listes
+### Nouveautés
+- Une barre « Chercher un cadeau » en haut de chaque liste filtre les cadeaux en direct par nom, magasin ou note.
+- Les catégories disparaissent : plus de filtre par catégorie, plus d'étiquette sur les cartes, plus de choix dans le formulaire.
+
+## 0.54 — 2026-12-16 — Page de confidentialité
+### Nouveautés
+- Une page publique de confidentialité explique quelles données sont gardées, y compris pour la connexion avec Google. Elle est accessible depuis Réglages, À propos.
+
+## 0.53 — 2026-12-16 — Connexion avec Google
+### Nouveautés
+- Un bouton « Continuer avec Google » permet de créer son compte ou de se connecter sans mot de passe.
+- Le prénom est repris depuis le compte Google, il reste modifiable.
+
+## 0.52 — 2026-12-16 — Connexion plus claire
+### Nouveautés
+- L’écran d’accueil a deux onglets, « Créer un compte » et « Me connecter », à la place du petit lien en bas.
+- Un lien d’invitation ou un appareil neuf ouvre directement la création de compte.
+- Après l’inscription, le message demande de regarder dans les spams et un bouton permet de renvoyer le mail de confirmation.
+
+## 0.51 — 2026-12-16 — Écran de bienvenue
+### Nouveautés
+- À la première visite dans le navigateur, un écran propose d’installer l’appli avant de créer son compte. On peut aussi continuer sans installer.
+- Nouvelle phrase d’accueil : « Pour tes envies et celles de tes proches. »
+
+## 0.50 — 2026-12-16 — Réglages en onglets, listes secrètes dans le profil
+### Nouveautés
+- Les Réglages sont rangés dans des onglets fermés : Apparence, Bilan et aide, Notifications, Mode simple, Compte, À propos. Chacun s'ouvre au toucher et reste ouvert ou fermé comme tu l'as laissé.
+- Le tiroir « Listes secrètes » quitte l'accueil et passe dans l'onglet Profil.
+
+## 0.49 — 2026-12-16 — Fenêtre d'installation
+### Correctifs
+- La fenêtre « Installe Gratitude » s’affiche au centre de l’écran, un peu vers le haut, au lieu d’en bas.
+
+## 0.48 — 2026-12-16 — Installation facile
+### Nouveautés
+- Une fenêtre propose d’installer Gratitude quand on l’utilise dans le navigateur (bouton « Installer » sur Chrome, consignes sur iPhone ou depuis Messenger).
+- L’installation reste disponible dans les Réglages.
+
+## 0.47 — 2026-12-16 — Le nom de la personne en premier
+### Correctifs
+- Dans les groupes, chaque liste affiche d'abord le prénom de la personne en gros, puis le titre de la liste et les groupes en dessous.
+
+## 0.46 — 2026-12-16 — Inviter dans un groupe depuis l'appli
+### Nouveautés
+- Dans un groupe, un bouton permet d'inviter quelqu'un qui a déjà l'appli en tapant son prénom.
+- La personne invitée reçoit une notification et accepte ou refuse depuis l'onglet Groupes. Celui qui invite est prévenu quand elle accepte, pas quand elle refuse.
+- Un raccourci invite d'un coup tous les membres d'un autre de ses groupes, chacun acceptant de son côté.
+- À la création d'un groupe, la fenêtre d'invitation s'ouvre tout de suite, puis celle du partage des listes.
+- Les invitations en attente sont visibles dans la page du groupe.
+
+### Correctifs
+- Le bandeau de notification ouvre bien le cadeau concerné.
+
+## 0.45 — 2026-12-16 — Priorité sur la photo
+### Correctifs
+- Le bouton de priorité en bas des cadeaux de sa propre liste disparaît : les cœurs sur la photo suffisent, avec un cœur vide pour en ajouter.
+
+## 0.44 — 2026-12-16 — Partager ses listes en rejoignant un groupe
+### Nouveautés
+- Quand tu rejoins ou crées un groupe, une fenêtre te laisse cocher tout de suite les listes à partager avec lui.
+- Un bouton « Partager mes listes ici » est aussi dans la page du groupe, pour le faire plus tard.
+
+### Correctifs
+- Sur l'accueil, la ligne des groupes d'une personne est limitée à deux noms suivis de « +N », au lieu de prendre beaucoup de place.
+
+## 0.43 — 2026-12-16 — Bouton de priorité
+### Correctifs
+- Le bouton de priorité en bas des cadeaux de sa propre liste n'affiche plus de cœurs : il tient sur une ligne et ne déforme plus la carte. Les cœurs restent sur la photo.
+
+## 0.42 — 2026-12-16 — Budget cadeaux : les cœurs d'abord
+### Nouveautés
+- La sélection du budget prend d'abord les cadeaux à trois cœurs, puis deux, puis un, tant que ça rentre dans le budget de la personne.
+- Une croix en haut à droite de chaque cadeau proposé permet de l'écarter : il est remplacé par le meilleur suivant dans le budget restant.
+- Un cadeau écarté n'est plus proposé sur cet appareil, avec un bouton pour tout remettre.
+
+## 0.41 — 2026-12-16 — Cœurs plus discrets et cliquables
+### Nouveautés
+- Sur ta propre liste, touche les cœurs d’un cadeau pour changer sa priorité directement.
+- Les anciennes priorités passent à un cœur.
+
+### Correctifs
+- Les cœurs de priorité sont plus petits sur les cadeaux et ne cachent plus la photo.
+
+## 0.40 — 2026-12-16 — Cœurs de priorité
+### Nouveautés
+- Chaque cadeau peut avoir 1 à 3 cœurs : « J’aime bien », « J’aimerais vraiment » ou « Je ne peux pas vivre sans ».
+- Le choix se fait par un petit menu sur le cadeau, ou dans le formulaire d’ajout et de modification.
+- Les cœurs sont visibles sur les cadeaux, le tri « Priorités d’abord » suit leur nombre, et une pastille « ♥♥♥ Indispensables » apparaît dans les filtres.
+- Les anciennes priorités passent en trois cœurs.
+
+## 0.39 — 2026-12-16 — Les notifications mènent au cadeau
+### Nouveautés
+- Appuyer sur une notification ouvre la liste, descend jusqu’au cadeau concerné et le met en avant avec une étiquette « Nouveau ».
+- Si plusieurs idées ont été ajoutées d’un coup, elles sont toutes mises en avant.
+
+## 0.38 — 2026-12-15 — Mot de passe
+### Nouveautés
+- Un œil à côté du mot de passe pour l’afficher ou le cacher, à la connexion et à l’inscription.
+- Un lien « Mot de passe oublié ? » : on reçoit un lien par e-mail et on choisit un nouveau mot de passe dans l’appli.
+
+## 0.37 — 2026-12-14 — Fin des débordements
+### Correctifs
+- Les noms très longs (listes, personnes, groupes, événements) passent à la ligne ou sont coupés avec « … » au lieu de déborder de l’écran.
+- Testé sur toutes les pages en 320, 360 et 412 px de large.
+
+## 0.36 — 2026-12-14 — Largeur de l’accueil
+### Correctifs
+- Les listes avec plusieurs groupes ne peuvent plus élargir la page au-delà de l’écran du téléphone.
+
+## 0.35 — 2026-12-14 — Écran du téléphone
+### Correctifs
+- La page ne peut plus glisser sur le côté ni déborder de l’écran du téléphone.
+
+## 0.34 — 2026-12-14 — Audit et réparation du mode hors ligne
+### Correctifs
+- Le fichier du mode hors ligne (service worker) avait été vidé par erreur en 0.32 : il est restauré.
+- Accès inutiles retirés côté base de données pour les visiteurs non connectés.
+
+## 0.33 — 2026-12-14 — Filtre « Réservés »
+### Nouveautés
+- Dans la liste de quelqu’un d’autre, une pastille « Réservés » (entre « Tous » et « Priorités ») n’affiche que les cadeaux déjà pris ou en cagnotte.
+
+## 0.32 — 2026-12-14 — Tutoriel et nouveautés des listes secrètes
+### Nouveautés
+- Les listes secrètes sont expliquées dans la visite guidée et dans « Nouveautés ».
+
+## 0.31 — 2026-12-14 — Listes secrètes
+### Nouveautés
+- Nouveau tiroir « Listes secrètes » sur l’accueil, fermées par un code à 6 chiffres.
+- Le code est vérifié par le serveur : sans lui, personne ne peut lire la liste, pas même les autres membres de l’appli.
+- Après 5 codes faux, la liste se bloque 15 minutes.
+- Partage par lien, le code se donne à part. Toute personne qui a les deux peut ajouter et cocher des idées.
+- La personne qui a créé la liste peut changer le code ou la supprimer.
+- Quand tu crées une liste avec le +, tu choisis d’abord : liste normale ou liste secrète.
+
+## 0.30 — 2026-12-13 — Carrés plus raisonnables sur ordinateur
+### Correctifs
+- Sur grand écran, les carrés des listes épinglées gardent une taille fixe au lieu de grossir avec la fenêtre
+
+## 0.29 — 2026-12-13 — Profil dans le mode simple
+### Nouveautés
+- Le mode simple a un bouton Mon profil pour renseigner sa taille de haut, de bas, sa pointure et ses couleurs
+- Un écran Paramètres permet de passer à l'affichage complet
+
+## 0.28 — 2026-12-13 — Mode simple
+### Nouveautés
+- Nouveau mode simple pour les personnes peu à l'aise avec le téléphone, à activer dans Réglages sur l'appareil concerné
+- Trois gros boutons : mes envies, offrir un cadeau, ce que j'ai prévu
+- Écriture très grosse, boutons larges, phrases simples et bouton Retour toujours en haut
+- Photo, lien vers le site, prix et précisions de chaque idée affichés en grand pour celui qui offre
+- Taille, pointure et couleurs de la personne rappelées pour les vêtements
+- Case facultative de précisions et photo facultative pour ajouter une envie
+- Un lien en bas de l'accueil permet de repasser à l'affichage complet
+
+## 0.27 — 2026-12-13 — Médailles en tiroir
+### Nouveautés
+- Sur le profil, seule la dernière médaille obtenue s'affiche en grand
+- Toutes les médailles sont rangées dans un tiroir fermé
+
+## 0.26 — 2026-12-13 — Carrés mieux rangés
+### Correctifs
+- Les grands carrés passent en premier, les petits se rangent à côté, il reste moins de vide
+
+## 0.25 — 2026-12-13 — Carrés plus propres
+### Correctifs
+- Les listes épinglées n'ont plus que deux tailles de carré, petit sous 20 cadeaux et grand à partir de 20
+- Les carrés sont alignés en colonnes, sans trous
+
+## 0.24 — 2026-12-13 — Listes épinglées en carrés
+### Nouveautés
+- Les listes épinglées s'affichent en carrés dans une mosaïque
+- La taille du carré suit le nombre de cadeaux : petit sous 10, moyen de 10 à 29, grand à partir de 30
+
+## 0.23 — 2026-12-13 — Accueil en tiroirs
+### Nouveautés
+- Sur l'accueil, les prochains événements, mes listes et chez mes proches sont rangés dans des tiroirs
+- Les listes épinglées restent toujours visibles
+- Chaque tiroir garde l'état dans lequel on l'a laissé, ouvert ou fermé
+- Le nombre d'éléments s'affiche sur chaque tiroir fermé
+
+## 0.22 — 2026-12-13 — Version ordinateur
+### Nouveautés
+- Sur grand écran, le menu passe à gauche et la page utilise toute la largeur
+- Événements, listes et cartes de proches s'affichent en colonnes
+- Le décor de fond n'apparaît pas sur grand écran
+- L'affichage du téléphone ne change pas
+
+## 0.21 — 2026-12-13 — 14 nouvelles médailles
+### Nouveautés
+- Collection : 300 cadeaux, 1 000 cadeaux, 10 favoris, 5 listes créées
+- Offrir : 100 cadeaux réservés, 500 € de cadeaux réservés, première cagnotte proposée
+- Organisation : groupe créé, groupe de 8 personnes ou plus, 10 messages sur des cadeaux, événement créé, 5 cadeaux dans l'historique, photo de profil, notifications activées
+- Les médailles déjà méritées se débloquent à l'ouverture du profil
+- Chaque nouvelle médaille a son dessin
+
+## 0.20 — 2026-12-13 — Retour à l'accueil à l'ouverture
+### Nouveautés
+- L'appli s'ouvre toujours sur la page d'accueil, listes, quand on la rouvre après l'avoir fermée
+- Elle revient aussi à l'accueil après plus de 2 minutes en arrière-plan, sauf si une fenêtre est ouverte
+- Un clic sur une notification, un lien d'invitation ou un partage ouvre bien la page prévue
+
+## 0.19 — 2026-12-13 — Médailles et profil en tiroir
+### Nouveautés
+- 17 médailles à gagner dans le profil, en trois familles : Collection, Offrir et Organisation
+- Collection : 10, 20, 50, 100, 200 et 500 cadeaux ajoutés, sans compter les doublons exacts
+- Offrir : 1, 10, 25 et 50 cadeaux réservés
+- Organisation : premier lot, 10 cadeaux avec un lien, fiche complète, groupe, groupe de 4 personnes ou plus, cagnotte, liste pour un proche sans compte
+- Une médaille gagnée n'est jamais perdue, même si les cadeaux sont supprimés
+- Une fenêtre prévient quand une médaille est débloquée
+- Appuyer sur une médaille montre comment l'obtenir et l'avancement
+- Les médailles déjà méritées au premier affichage sont rangées sans fenêtre
+- La fiche du profil est rangée dans le tiroir « Mon profil », fermé par défaut
+
+## 0.18 — 2026-12-13 — Test de notification corrigé
+### Correctifs
+- Le bouton « Envoyer un test » affiche la notification même quand l'appli est ouverte
+- Quand le test échoue, le message donne la raison au lieu d'un texte générique
+
+## 0.17 — 2026-12-13 — Notifications sur le téléphone
+### Nouveautés
+- Notification sur le téléphone, même appli fermée, quand quelqu'un réserve un cadeau dans une liste que l'on voit
+- Notification quand une idée est ajoutée à une liste partagée, ou pour une cagnotte ou un message
+- La personne pour qui est une liste ne reçoit jamais la notification de réservation
+- Réglages → Notifications : activer sur ce téléphone, choisir les types reçus, envoyer un test
+- Un clic sur la notification ouvre directement la liste concernée
+- Une réservation apparaît aussi dans la cloche et le bandeau de l'appli
+
+## 0.16 — 2026-12-13 — Tailles automatiques
+### Correctifs
+- Quand le titre d'un cadeau vient d'un lien collé, la taille du profil est maintenant ajoutée dans la note comme pour un titre tapé
+- La taille est aussi ajoutée si le profil se charge après la saisie du titre
+
+## 0.15 — 2026-12-13 — Déplacer des cadeaux
+### Nouveautés
+- Le menu d'un cadeau propose « Déplacer vers… » pour le ranger dans une autre de ses listes
+- « Sélectionner » en haut d'une liste permet de déplacer plusieurs cadeaux d'un coup
+- Un bouton « Annuler » permet de tout remettre en place juste après un déplacement
+- Une confirmation s'affiche quand la liste d'arrivée est visible par plus de monde
+
+## 0.14 — 2026-12-13 — Roue visible pour les liens
+### Nouveautés
+- Quand on colle un lien, un grand logo tourne à la place de l'image pendant que l'appli cherche l'image, le nom et le prix
+
+## 0.13 — 2026-12-13 — Roue de chargement corrigée
+### Correctifs
+- Le bouton d'envoi se grise bien pendant le chargement, ce qui évite d'envoyer deux fois
+
+## 0.12 — 2026-12-13 — Roue de chargement
+### Nouveautés
+- Le logo pivote sur lui-même pendant les chargements : ouverture de l'appli, listes, ajout d'un cadeau, lecture d'un lien, réservation
+- Le bouton d'envoi affiche le logo qui tourne et se grise pendant l'action
+
+## 0.11 — 2026-12-09 — Lots de cadeaux
+### Nouveautés
+- Sur la liste d'un proche, « Composer un lot » permet de cocher plusieurs cadeaux pour un montant
+- Une barre en bas affiche le total, le budget et ce qu'il reste, et les cadeaux trop chers pour le reste se grisent
+- « Je prends ce lot » réserve tous les cadeaux cochés d'un coup
+- Le budget d'un lot est retenu pour chaque liste, ou repris de l'écran Budget
+
+## 0.10 — 2026-12-07 — Proches sans compte
+### Nouveautés
+- Une liste peut être faite pour un proche sans compte (Papa, un ami) : on écrit son prénom
+- Sur ces listes, le bouton « Je le prends » apparaît et les cadeaux pris comptent dans le Budget
+- Le code d'invitation du groupe est affiché en grand, avec un bouton pour le copier
+- « Chez mes proches » est classé par nombre de cadeaux, les listes les plus remplies en haut
+### Correctifs
+- Les très longues listes ne ralentissent plus l'appli : les cadeaux s'affichent par paquets avec « Voir plus »
+
+## 0.9 — 2026-12-06 — Saisons et fêtes
+### Nouveautés
+- Thèmes de saison : hiver, printemps, été, automne, avec des décors derrière les cartes
+- Thèmes de fête : Noël, Saint-Valentin, fête des mères, fête des pères, anniversaire
+- Réglages pour choisir le thème de saison et le thème de fête
+### Correctifs
+- Le ruban du logo suit la couleur du thème
+
+## 0.8 — 2026-12-06 — Isara et budget
+### Nouveautés
+- Page À propos d'Isara et mentions légales
+- Appareil photo plus discret, avec un menu « Ajouter »
+- Budget : trois propositions de sélection de cadeaux
+- Tiroirs Maison et Fondamentaux sur le profil
+- Import d'une liste Youpili
+### Correctifs
+- Le bilan de l'année est accessible depuis Budget et depuis Réglages
+
+## 0.7 — 2026-12-06 — Visite guidée
+### Nouveautés
+- Visite guidée interactive
+- Fenêtre « Quoi de neuf ? »
+- Réglages : mode clair ou sombre, bandeau, suppression du compte
+- Cartes avec bouton pleine largeur
+### Correctifs
+- Secret Santa devenu facultatif
+
+## 0.6 — 2026-12-06 — Cagnotte et notifications
+### Nouveautés
+- Cagnotte sur proposition
+- Notifications sans spoiler
+- Fil de discussion par cadeau
+- Bouton « partant(e) » pour les cagnottes
+- Bilan de l'année
+- Listes épinglées
+- Mise à jour en temps réel
+### Correctifs
+- Le budget compte les listes créées pour quelqu'un
+
+## 0.5 — 2026-12-06 — Groupes et événements
+### Nouveautés
+- Cagnotte à plusieurs
+- Événements avec compte à rebours
+- Secret Santa
+- Listes visibles dans plusieurs groupes ou faites pour quelqu'un
+- Taille de tuile réglable par liste
+### Correctifs
+- Compatibilité avec les anciennes listes
+
+## 0.4 — 2026-12-06 — Liens et hors ligne
+### Nouveautés
+- Classement automatique des cadeaux
+- Lecture des liens : titre, image et prix
+- Fiche d'un proche accessible depuis sa liste
+- Partage vers Gratitude depuis le téléphone
+- Détection des doublons
+- Mode hors ligne
+### Correctifs
+- Tiroirs fermés par défaut
+- Balayage sans rechargement de la page
+- Catégories ajoutées
+
+## 0.3 — 2026-12-05 — Profil et fiche
+### Nouveautés
+- Idée rapide
+- Profil avec suggestions
+- Fiche complète : tailles, mesures, morphologie, checklist « avant de payer »
+### Correctifs
+- Fond bleu-gris
+- Saisie directe des tailles
+
+## 0.2 — 2026-12-05 — Style tuiles ruban
+### Nouveautés
+- Style bleu avec tuiles ruban
+- Page liste en grille de deux colonnes
+### Correctifs
+- Mises à jour immédiates grâce au service worker
+
+## 0.1 — 2026-12-05 — Première version
+### Nouveautés
+- Listes de cadeaux
+- Réservations sans spoiler
+- Photo rapide
+- Anniversaires à venir
+- Budget par liste
+### Correctifs
+- Chemins relatifs pour GitHub Pages
