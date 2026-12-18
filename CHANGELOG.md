@@ -8,6 +8,11 @@
 - Traiter les avertissements de sécurité de Supabase
 - Piste : choisir par groupe si la section Maison est visible
 
+## 0.69 — 2026-12-18 — Visite jouable
+### Nouveautés
+- Une visite où l'on touche vraiment : une fausse appli fait essayer les gestes clés (créer une liste, ajouter une idée, mettre un cœur, inviter, réserver sans spoil). Le parcours s'adapte au choix de départ (4, 5 ou 6 gestes) et rien n'est enregistré.
+- La visite se lance à la fin de la présentation, avant la création du compte, et se rejoue depuis Réglages (« Revoir la visite »). « Passer la visite » reste toujours visible.
+
 ## 0.68 — 2026-12-18 — Présentation plus simple à l'arrivée
 ### Nouveautés
 - À l'arrivée dans l'appli, une question remplace les 4 cartes : « Qu'est-ce qui vous amène ? » (noter mes envies, offrir à mes proches, ou les deux). Selon la réponse, 2 ou 3 cartes courtes s'affichent, avec « Retour » et « Passer » toujours accessibles.

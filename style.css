@@ -976,3 +976,19 @@ body:has(#pvMenu) #pvBtn { display: none; }
 .intro-nav { display: flex; justify-content: center; gap: 22px; margin-top: 10px; }
 .intro-nav .link { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .intro.step { animation: none; } .choix { transition: none; } }
+
+/* ---- visite jouable : fausse appli + projecteur sur le geste à faire ---- */
+#visite { position: fixed; inset: 0; z-index: 90; background: var(--bg); overflow: hidden; }
+.v-screen { position: absolute; inset: 0; overflow: hidden; padding-bottom: 80px; }
+.v-screen .tabs { position: absolute; }
+.v-dim i { position: absolute; z-index: 3; background: color-mix(in srgb, var(--bg) 52%, transparent); }   /* voile clair : l'écran reste lisible */
+.v-ring { position: absolute; z-index: 4; pointer-events: none; border: 3px solid var(--heart); border-radius: 14px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .95), 0 8px 22px rgba(0, 0, 0, .28); animation: vpulse 1.4s ease-in-out infinite; }
+@keyframes vpulse { 50% { box-shadow: 0 0 0 8px rgba(255, 255, 255, .95), 0 8px 22px rgba(0, 0, 0, .28); } }
+.v-tip { position: absolute; z-index: 5; left: 12px; right: 12px; max-width: 480px; margin: 0 auto; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 16px; display: grid; gap: 8px; box-shadow: 0 12px 34px rgba(0, 0, 0, .28); animation: introIn .25s ease both; }
+.v-tip.mid { top: 50%; transform: translateY(-50%); }
+.v-tip h3 { font-size: 1.2rem; margin: 0; }
+.v-tip p { margin: 0; line-height: 1.45; }
+.v-count { color: var(--blue); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; }
+.v-ok { text-align: center; color: var(--blue); }
+.v-skip { background: none; border: 0; color: var(--denim); font: inherit; font-weight: 700; padding: 6px; justify-self: center; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .v-ring, .v-tip { animation: none; } }

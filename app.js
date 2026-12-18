@@ -122,8 +122,119 @@
   }
   function closeModal() { $('.modal')?.remove(); document.body.classList.remove('noscroll'); }
 
+  /* ------------------------------------------------------------ visite jouable (fausse appli, rien n'est enregistré)
+     On touche vraiment : créer une liste, ajouter une idée, mettre un cœur, inviter, réserver.
+     choix = 'me' | 'give' | 'both' (réponse à la question de départ) : le parcours s'adapte. */
+  function openVisite(choix, done) {
+    document.getElementById('visite')?.remove();
+    const FLOW = { me: ['new', 'save', 'add', 'heart', 'invite'], give: ['new', 'save', 'add', 'take'], both: ['new', 'save', 'add', 'heart', 'invite', 'take'] };
+    const flow = FLOW[choix] || FLOW.both;
+    const proche = choix === 'give';
+    const NOM = proche ? 'Idées pour Papa' : 'Noël 2026';
+    const st = { k: 0, scr: 'home', idea: '', hearts: 0, invited: false, taken: false, flash: false };
+    const STEPS = {
+      new: { scr: 'home', sel: '[data-v="new"]', t: 'Créez une liste', p: 'Une liste, c’est l’endroit où ranger vos idées de cadeaux. Touchez <b>Nouvelle liste</b>.' },
+      save: { scr: 'form', sel: '[data-v="save"]', t: 'Choisissez qui la voit', p: 'Vous décidez ici quels groupes (famille, amis…) verront cette liste. Touchez <b>Enregistrer</b>.' },
+      add: { scr: 'list', sel: '[data-v="quick"]', t: 'Ajoutez une idée', p: `Tapez ${proche ? 'une idée pour Papa' : 'ce qui vous plaît'} (ex : « ${proche ? 'Écharpe' : 'Plaid'} ») puis touchez <b>+</b>.` },
+      heart: { scr: 'list', sel: '[data-v="heart"]', t: 'Dites si c’est important', p: 'Les cœurs montrent à vos proches ce que vous voulez vraiment. Touchez le cœur.' },
+      invite: { scr: 'groups', sel: '[data-v="invite"]', t: 'Invitez vos proches', p: 'Chaque groupe a son lien d’invitation. Touchez <b>Inviter</b> et envoyez-le par message.' },
+      take: { scr: 'friend', sel: '[data-v="take"]', t: 'Réservez sans spoil', p: 'Sur la liste de Samuel, touchez <b>Je le prends</b> : les autres voient qu’il est pris, <b>Samuel ne le voit jamais</b>.' }
+    };
+    const hdr = (title, back) => `<header class="top">${back ? `<span class="icon-btn" style="border-color:transparent;margin-left:-8px">${ICONS.back}</span>` : `<span class="logo">${LOGO}</span>`}<h1>${esc(title)}</h1><div class="top-actions"><span class="icon-btn bell">${ICONS.bell}</span></div></header>`;
+    const tabs = (on) => `<nav class="tabs">${[['home', ICONS.gift, 'Listes'], ['groups', ICONS.users, 'Groupes'], ['budget', ICONS.wallet, 'Budget'], ['profile', ICONS.user, 'Profil']].map(([k, i, l]) => `<a class="${on === k ? 'on' : ''}">${i}<span>${l}</span></a>`).join('')}</nav>`;
+    const card = (t, foot) => `<article class="item"><div class="open"><div class="pic">${ICONS.gift}</div><div class="body"><h3>${esc(t)}</h3></div></div><div class="foot">${foot}</div></article>`;
+    const SCR = {
+      home: () => `${hdr('Mes listes', false)}<main>
+        <form class="qa"><input placeholder="Idée rapide : tapez et validez…" disabled><button class="btn primary" type="button">${ICONS.plus}</button></form>
+        <div class="bands">
+          <div class="band"><a><strong>${proche ? 'Pour Samuel' : 'Mon anniversaire'}</strong><span class="gbs"><i class="gb">Famille</i></span><b class="count">${proche ? 3 : 4}</b></a></div>
+          <div class="band new" data-v="new">${ICONS.plus}<span>Nouvelle liste</span></div>
+        </div></main>${tabs('home')}`,
+      form: () => `${hdr('Nouvelle liste', true)}<main><div class="card" style="display:grid;gap:12px">
+        <label>Nom de la liste<input value="${esc(NOM)}" disabled></label>
+        <label>Pour qui ?<select disabled><option>${proche ? 'Pour quelqu’un d’autre : Papa' : 'Pour moi (mes souhaits)'}</option></select></label>
+        <div class="checks"><span class="section-title">Visible dans</span><label class="check"><input type="checkbox" checked disabled> Famille</label><label class="check"><input type="checkbox" checked disabled> Amis</label><label class="check"><input type="checkbox" disabled> Collègues</label></div>
+        <button class="btn primary block" data-v="save">Enregistrer</button></div></main>${tabs('home')}`,
+      list: () => `${hdr(NOM, true)}<main>
+        <form class="qa" data-v="quick"><input id="vIdea" placeholder="Idée rapide : tapez et validez…" maxlength="40" autocomplete="off" enterkeyhint="done"><button class="btn" type="button" tabindex="-1">${ICONS.camera}</button><button class="btn primary" type="submit" data-v="plus" aria-label="Ajouter">${ICONS.plus}</button></form>
+        <div class="items">${st.idea ? card(st.idea, st.hearts
+          ? `<span class="btn small primary block">${ICONS.heart.repeat(st.hearts)} Je ne peux pas vivre sans</span><div class="icons"><span></span><span></span><span class="icon-btn">${ICONS.more}</span></div>`
+          : `<span class="btn small block" data-v="heart">${ICONS.heart} Marquer prioritaire</span><div class="icons"><span></span><span></span><span class="icon-btn">${ICONS.more}</span></div>`) : ''}</div></main>${tabs('home')}`,
+      groups: () => `${hdr('Groupes', false)}<main><div class="card"><h3>Famille</h3><small>4 membres</small>
+        <div class="rrow" style="margin-top:10px"><span class="grow">Lien d’invitation</span><button class="btn small primary" data-v="invite">${ICONS.users} Inviter</button></div></div></main>${tabs('groups')}`,
+      friend: () => `${hdr('Samuel', true)}<main><div class="row"><span class="badge">${ICONS.user}Liste de Samuel</span></div><div class="items">
+        ${card('Casque audio', st.taken
+          ? `<div class="rline"><span class="who">Réservé par vous</span></div><div class="icons"><span></span><span></span><span></span></div>`
+          : `<span class="btn small primary block" data-v="take">Je le prends</span><div class="icons"><span></span><span class="icon-btn">${ICONS.chat}</span><span></span></div>`)}
+        ${card('Pull en laine', `<div class="rline"><span class="who">Réservé</span></div><div class="icons"><span></span><span></span><span></span></div>`)}
+        </div></main>${tabs('home')}`
+    };
+    const el = document.createElement('div');
+    el.id = 'visite';
+    el.innerHTML = '<div class="v-screen"></div><div class="v-dim"><i></i><i></i><i></i><i></i></div><div class="v-ring" hidden></div><div class="v-tip"></div>';
+    document.body.appendChild(el);
+    document.body.classList.add('noscroll');
+    const $s = (q) => el.querySelector(q);
+    const close = (fin) => { el.remove(); document.body.classList.remove('noscroll'); removeEventListener('resize', place); if (fin && done) done(); };
+    const cur = () => STEPS[flow[st.k]];
+    function place() {
+      const s = cur(), ring = $s('.v-ring'), dim = [...el.querySelectorAll('.v-dim i')], tip = $s('.v-tip');
+      if (!s || st.flash) { ring.hidden = true; dim.forEach((d) => { d.style.cssText = 'left:0;top:0;width:100%;height:100%'; }); tip.className = 'v-tip mid'; tip.style.cssText = ''; return; }
+      const t = $s(s.sel); if (!t) return;
+      const r = t.getBoundingClientRect(), pad = 6, W = innerWidth, H = innerHeight;
+      const x1 = Math.max(0, r.left - pad), y1 = Math.max(0, r.top - pad), x2 = Math.min(W, r.right + pad), y2 = Math.min(H, r.bottom + pad);
+      dim[0].style.cssText = `left:0;top:0;width:100%;height:${y1}px`;
+      dim[1].style.cssText = `left:0;top:${y2}px;width:100%;height:${Math.max(0, H - y2)}px`;
+      dim[2].style.cssText = `left:0;top:${y1}px;width:${x1}px;height:${y2 - y1}px`;
+      dim[3].style.cssText = `left:${x2}px;top:${y1}px;width:${Math.max(0, W - x2)}px;height:${y2 - y1}px`;
+      ring.hidden = false;
+      ring.style.cssText = `left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px`;
+      const below = r.top < H * 0.45;
+      tip.className = 'v-tip ' + (below ? 'below' : 'above');
+      tip.style.cssText = below ? `top:${r.bottom + 18}px` : `bottom:${H - r.top + 18}px`;
+    }
+    function paint() {
+      const s = cur(), tip = $s('.v-tip');
+      if (s) st.scr = ((st.flash && STEPS[flow[st.k + 1]]) || s).scr;
+      $s('.v-screen').innerHTML = (SCR[st.scr] || SCR.home)();
+      if (!s) {
+        tip.innerHTML = `<h3>Vous connaissez l’essentiel !</h3><p>Il ne reste qu’à créer votre compte (30 secondes). Ce que vous venez d’essayer marche pareil pour de vrai.</p><button class="btn primary block" data-v="fin">Créer mon compte</button>`;
+      } else if (st.flash) {
+        tip.innerHTML = '<h3 class="v-ok">Bien joué ✓</h3>';
+      } else {
+        tip.innerHTML = `<small class="v-count">Geste ${st.k + 1} sur ${flow.length}</small><h3>${s.t}</h3><p>${s.p}</p><button class="v-skip" data-v="skip">Passer la visite</button>`;
+      }
+      requestAnimationFrame(place); setTimeout(place, 350);
+      if (s && s === STEPS.add && !st.flash) setTimeout(() => $s('#vIdea')?.focus({ preventScroll: true }), 400);
+    }
+    const next = () => {
+      st.flash = true; paint();
+      setTimeout(() => { st.flash = false; st.k += 1; paint(); }, 750);
+    };
+    el.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-v]')?.dataset.v, s = cur();
+      if (d === 'skip') return close(true);
+      if (d === 'fin') return close(true);
+      if (!s || st.flash) return;
+      if (d === 'new' && s === STEPS.new) { st.scr = 'form'; return next(); }
+      if (d === 'save' && s === STEPS.save) return next();
+      if (d === 'heart' && s === STEPS.heart) { st.hearts = 3; return next(); }
+      if (d === 'invite' && s === STEPS.invite) { st.invited = true; try { toast('Lien copié (démo)'); } catch { /* sans effet */ } return next(); }
+      if (d === 'take' && s === STEPS.take) { st.taken = true; return next(); }
+    });
+    el.addEventListener('submit', (e) => {
+      e.preventDefault(); e.stopPropagation();   // la fausse appli ne doit pas déclencher les vrais formulaires
+      const s = cur(); if (!s || s !== STEPS.add || st.flash) return;
+      const v = ($s('#vIdea')?.value || '').trim() || (proche ? 'Écharpe' : 'Plaid');
+      st.idea = v.slice(0, 40);
+      next();
+    });
+    addEventListener('resize', place);
+    paint();
+  }
+
   /* ------------------------------------------------------------ réglages */
-  const APP_VERSION = '0.68';
+  const APP_VERSION = '0.69';
   const getTheme = () => localStorage.getItem('theme') || 'auto';
   /* ---- thèmes de saison : couleurs + décors (désactivables dans Réglages) ---- */
   const { SEASONS, FETES, seasonNow } = window.GTheme;
@@ -248,6 +359,7 @@
       `) + tab('help', 'Bilan et aide', `
       <button class="card bilan-link" data-act="bilan-open" data-from="settings" style="width:100%;text-align:left;font:inherit"><strong>Bilan de l’année</strong><small>Ce que tu as offert et dépensé, par personne et par événement</small></button>
       ${STANDALONE() ? '' : '<button class="card bilan-link" data-act="installe" style="width:100%;text-align:left;font:inherit"><strong>Installer l’appli</strong><small>Gratitude sur l’écran d’accueil de cet appareil</small></button>'}
+      <button class="card bilan-link" data-act="visite" style="width:100%;text-align:left;font:inherit"><strong>Revoir la visite</strong><small>Une fausse appli où l’on touche pour apprendre</small></button>
       <button class="card bilan-link" data-act="news" style="width:100%;text-align:left;font:inherit"><strong>Nouveautés</strong><small>Tout ce qui a changé dans Gratitude</small></button>
       `) + tab('notif', 'Notifications', `
       <div class="card"><label class="check"><input type="checkbox" id="bannerOn" ${nb ? '' : 'checked'}> Afficher le bandeau en haut de l’appli</label>
@@ -275,6 +387,9 @@
   /* ------------------------------------------------------------ nouveautés */
   // Règle : un changement important = une entrée ici (big: true déclenche la fenêtre « Quoi de neuf ? » pour tout le monde).
   const NEWS = [
+    { id: '2026-12-18a', big: false, date: '18 décembre 2026', title: 'Une visite où l’on touche vraiment', items: [
+      { t: 'Revoir la visite', p: 'Une fausse appli te fait essayer les gestes clés : créer une liste, ajouter une idée, mettre un cœur, inviter, réserver sans spoil. Rien n’est enregistré. Tu la retrouves dans Réglages → Bilan et aide.' }
+    ] },
     { id: '2026-12-16m', big: false, date: '16 décembre 2026', title: 'Les médailles font la fête', items: [
       { t: 'Une animation à chaque médaille gagnée', p: 'Sur n’importe quel écran, la médaille s’affiche en grand, tourne sur elle-même et des confettis tombent. Un appui pour continuer, ou pour aller voir toutes tes médailles.' }
     ] },
@@ -642,7 +757,7 @@
     ['both', 'users', 'Les deux', 'Mes envies et celles des autres', ['envies', 'proches', 'doublon']]
   ];
   function renderIntro(done) {
-    let i = -1, suite = [];   // -1 = écran de la question
+    let i = -1, suite = [], choixKey = 'both';   // -1 = écran de la question
     const finish = () => { if (!window.GPREVIEW) { try { localStorage.setItem('introVu', '1'); } catch { /* sans effet */ } } done(); };
     const draw = () => {
       if (i < 0) {
@@ -654,7 +769,8 @@
           <button class="link" id="introSkip" type="button">Passer</button></div></div>`;
         $$('.choix').forEach((b) => {
           b.onclick = () => {
-            suite = INTRO_CHOIX.find((c) => c[0] === b.dataset.k)[4];
+            choixKey = b.dataset.k;
+            suite = INTRO_CHOIX.find((c) => c[0] === choixKey)[4];
             if (!window.GPREVIEW) { try { localStorage.setItem('introChoix', b.dataset.k); } catch { /* sans effet */ } }
             i = 0; draw();
           };
@@ -667,9 +783,9 @@
         <div class="intro-ic">${ICONS[ic] || ICONS.gift}</div>
         <h1>${esc(t)}</h1><p class="intro-p">${esc(p)}</p>
         <div class="dots" aria-hidden="true">${suite.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-        <button class="btn primary block" id="introNext" type="button">${last ? 'C’est parti' : 'Suivant'}</button>
+        <button class="btn primary block" id="introNext" type="button">${last ? 'Essayer l’appli' : 'Suivant'}</button>
         <div class="intro-nav"><button class="link" id="introBack" type="button">Retour</button>${last ? '' : '<button class="link" id="introSkip" type="button">Passer</button>'}</div></div></div>`;
-      $('#introNext').onclick = () => { if (last) finish(); else { i += 1; draw(); } };
+      $('#introNext').onclick = () => { if (last) openVisite(choixKey, finish); else { i += 1; draw(); } };
       $('#introBack').onclick = () => { i -= 1; draw(); };
       const sk = $('#introSkip'); if (sk) sk.onclick = finish;
     };
@@ -2385,6 +2501,7 @@
     },
     news: () => openNews(true),
     installe: () => window.Installe?.ouvrir(),
+    visite: () => openVisite((() => { try { return localStorage.getItem('introChoix') || 'both'; } catch { return 'both'; } })(), () => {}),
     legal: () => openModal('Mentions légales', `
       <h3 class="news-date">Éditeur</h3>
       <p>Gratitude est une application créée par <b>Isara</b>, nom de groupe de Samuel Strentz et Noémie Hudry. Isara est un projet personnel : ce n’est pas une société ni une association. Contact : <a href="mailto:isara.app.groupe@gmail.com">isara.app.groupe@gmail.com</a></p>
@@ -3153,6 +3270,8 @@
     const SCREENS = [
       ['Installation de l’appli', () => play(() => window.Installe && window.Installe.apercu && window.Installe.apercu())],
       ['Présentation (question + cartes)', () => play(() => renderIntro(openMenu))],
+      ['Visite jouable (les deux)', () => play(() => openVisite('both', openMenu))],
+      ['Visite jouable (offrir)', () => play(() => openVisite('give', openMenu))],
       ['Créer un compte', () => play(() => renderAuth(true, 'signup'))],
       ['Se connecter', () => play(() => renderAuth(true, 'login'))],
       ['« Bienvenue ! » (prénom)', () => play(() => renderProfileSetup())],
