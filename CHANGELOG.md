@@ -8,6 +8,23 @@
 - Traiter les avertissements de sécurité de Supabase
 - Piste : choisir par groupe si la section Maison est visible
 
+## 0.68 — 2026-12-18 — Présentation plus simple à l'arrivée
+### Nouveautés
+- À l'arrivée dans l'appli, une question remplace les 4 cartes : « Qu'est-ce qui vous amène ? » (noter mes envies, offrir à mes proches, ou les deux). Selon la réponse, 2 ou 3 cartes courtes s'affichent, avec « Retour » et « Passer » toujours accessibles.
+- Les cartes sont plus courtes et expliquent aussi la réservation sans spoil.
+
+### Correctifs
+- L'ancienne visite guidée (fausse appli de 20 étapes) est supprimée : elle ne se lance plus à la première connexion, le bouton « Revoir la visite guidée » disparaît des réglages et les boutons « Voir comment ça marche » des nouveautés aussi.
+- Le numéro de version affiché dans Réglages est de nouveau aligné sur le journal des versions.
+
+## 0.67 — 2026-12-18 — Écran de bienvenue qui revenait à chaque ouverture
+### Correctifs
+- L'écran « Installer l'appli » ne réapparaît plus à chaque ouverture : il s'affiche seulement à la toute première visite, sans compte, dans le navigateur. « Continuer sans installer » est enfin mémorisé.
+
+## 0.66 — 2026-12-18 — Écran d'installation dans l'appli installée
+### Correctifs
+- L'écran « Installer l'appli » ne s'affiche plus quand on ouvre Gratitude depuis son icône : l'installation est reconnue sous tous ses modes d'affichage et mémorisée une fois vue.
+
 ## 0.65 — 2026-12-16 — Animation des médailles
 ### Nouveautés
 - Quand une médaille est gagnée, sur n'importe quel écran, elle apparaît en grand, tourne sur elle-même et des confettis tombent. Plusieurs médailles gagnées d'un coup s'enchaînent. L'animation est réduite si le téléphone demande moins d'animations.

@@ -122,124 +122,8 @@
   }
   function closeModal() { $('.modal')?.remove(); document.body.classList.remove('noscroll'); }
 
-  /* ------------------------------------------------------------ visite guidée (fausse interface) */
-  const DM = {
-    hdr: (title, back, bell) => `<header class="top">${back ? `<span class="icon-btn" style="border-color:transparent;margin-left:-8px">${ICONS.back}</span>` : `<span class="logo">${LOGO}</span>`}<h1>${title}</h1><div class="top-actions"><span class="icon-btn bell" data-demo="bell">${ICONS.bell}${bell ? '<b class="badge">1</b>' : ''}</span></div></header>`,
-    tabs: (on) => `<nav class="tabs">${[['home', ICONS.gift, 'Listes'], ['groups', ICONS.users, 'Groupes'], ['budget', ICONS.wallet, 'Budget'], ['profile', ICONS.user, 'Profil']].map(([k, i, l]) => `<a class="${on === k ? 'on' : ''}" data-demo="tab-${k}">${i}<span>${l}</span></a>`).join('')}</nav>`,
-    item: (t, price, foot, extra = '') => `<article class="item"><div class="open"><div class="pic">${ICONS.gift}<span class="pill">${price} €</span></div><div class="body"><h3>${t}</h3></div></div>${extra}<div class="foot">${foot}</div></article>`,
-    clean: (h) => h.replace(/ data-act="[^"]*"/g, '').replace(/ href="[^"]*"/g, '')
-  };
-  const DEMO_SCREENS = {
-    home: (o = {}) => `${DM.hdr('Mes listes', false, o.bell)}<main>
-      ${o.banner ? `<div class="wbanner">${WAVE}<span><strong>1 demande de cagnotte</strong><small>en attente de ta réponse</small></span></div>` : ''}
-      <form class="qa"><input placeholder="Idée rapide : tape et valide…" disabled><button class="btn primary" type="button">${ICONS.plus}</button></form>
-      <div class="bigtile"><div class="tile t-l"><b class="n">7</b><span class="t"><strong>Noël 2026</strong><small>Famille · Amis</small></span></div></div>
-      <div class="bands">
-        <div class="band"><a><strong>Mon anniversaire</strong><span class="gbs"><i class="gb">Famille</i></span><b class="count">4</b></a><span class="pinbtn ${o.pinned ? 'on' : ''}" data-demo="pin">${ICONS.pin}</span></div>
-        <div class="band"><a><strong>Pour Samuel</strong><span class="gbs"><i class="gb">Famille de Samuel</i></span><b class="count">3</b></a><span class="pinbtn">${ICONS.pin}</span></div>
-        <div class="band new" data-demo="new">${ICONS.plus}<span>Nouvelle liste</span></div>
-      </div></main>${DM.tabs('home')}`,
-    form: () => `${DM.hdr('Nouvelle liste', true)}<main>
-      <div class="card" style="display:grid;gap:12px">
-        <label>Nom de la liste<input value="Noël 2026" disabled></label>
-        <label data-demo="for">Pour qui ?<select disabled><option>Pour moi (mes souhaits)</option></select></label>
-        <div class="checks" data-demo="vis"><span class="section-title">Visible dans</span><label class="check"><input type="checkbox" checked disabled> Famille</label><label class="check"><input type="checkbox" checked disabled> Amis</label><label class="check"><input type="checkbox" disabled> Collègues</label></div>
-        <button class="btn primary block" data-demo="save">Enregistrer</button>
-      </div></main>${DM.tabs('home')}`,
-    list: () => `${DM.hdr('Noël 2026', true)}<main>
-      <form class="qa" data-demo="quick"><input placeholder="Idée rapide : tape et valide…" disabled><button class="btn" type="button">${ICONS.camera}</button><button class="btn primary" type="button">${ICONS.plus}</button></form>
-      <div class="items">${DM.item('Casque audio', 79, `<span class="btn small primary block">${ICONS.heart.repeat(3)} Je ne peux pas vivre sans</span><div class="icons"><span></span><span></span><span class="icon-btn" data-demo="menu">${ICONS.more}</span></div>`)}${DM.item('Plaid gris', 35, `<span class="btn small block">${ICONS.heart} Marquer prioritaire</span><div class="icons"><span></span><span></span><span class="icon-btn">${ICONS.more}</span></div>`)}</div></main>${DM.tabs('home')}`,
-    groups: () => `${DM.hdr('Groupes', false)}<main>
-      <div class="card"><h3>Famille</h3><small>4 membres</small>
-        <div class="rrow" style="margin-top:10px"><span class="grow">Code d’invitation</span><b data-demo="code" style="letter-spacing:.15em;padding:4px 10px;background:var(--lavender)">K7M2QX</b></div></div></main>${DM.tabs('groups')}`,
-    friend: (o = {}) => `${DM.hdr('Samuel', true)}<main>
-      <div class="row"><span class="badge">${ICONS.user}Liste de Samuel</span><span class="btn small" data-demo="fiche" style="margin-left:auto">${ICONS.card} Voir sa fiche</span></div>
-      <div class="items">
-        ${DM.item('Casque audio', 79, `<span class="btn small primary block" data-demo="take">Je le prends</span><div class="icons"><span class="icon-btn" data-demo="coin">${ICONS.coins}</span><span class="icon-btn" data-demo="chat">${ICONS.chat}</span><span></span></div>`, o.wave ? `<span class="wpill on-card">${WAVE}Demande de cagnotte : réponds</span>` : '')}
-        ${DM.item('Pull en laine', 50, `<div class="rline"><span class="who">Réservé</span></div><div class="icons"><span></span><span class="icon-btn">${ICONS.chat}</span><span></span></div>`)}
-      </div></main>${DM.tabs('home')}`,
-    fiche: () => `${DM.hdr('Samuel', true)}<main><div class="card" style="display:grid;gap:8px"><h3>Sa fiche</h3><div class="rrow"><span class="grow">Taille haut</span><b>L</b></div><div class="rrow"><span class="grow">Pointure</span><b>43</b></div><div class="rrow"><span class="grow">Il aime</span><b>Bleu, randonnée</b></div><div class="rrow"><span class="grow">Il n’aime pas</span><b>Les peluches</b></div></div><div class="card" style="display:grid;gap:8px"><h3>Maison</h3><div class="rrow"><span class="grow">Housse de couette</span><b>240×260</b><span class="cp">${ICONS.copy}</span></div><div class="rrow"><span class="grow">Coussins</span><b>45×45</b><span class="cp">${ICONS.copy}</span></div></div></main>${DM.tabs('home')}`,
-    pot: () => DEMO_SCREENS.friend({ wave: true }) + `<div class="modal" style="z-index:1"><div class="sheet"><div class="sheet-head"><h2>Cagnotte</h2></div><div class="sheet-body"><p class="fiche-item"><b>Casque audio</b><br><small>Prix 79 € · réuni 30 € · reste 49 €</small></p><span class="bar big"><i style="width:38%"></i></span><div class="rrow"><span class="grow">Marie</span><b>30 €</b></div><label>Ma participation (€)<input value="20" disabled></label><button class="btn primary block" data-demo="part">Je participe</button><button class="btn block" style="margin-top:8px">Je ne participe pas</button><button class="btn block" style="margin-top:8px">Je suis partant(e)</button></div></div></div>`,
-    profile: () => `<header class="top"><span class="logo">${LOGO}</span><h1>Mon profil</h1><div class="top-actions"><span class="icon-btn" data-demo="gear">${ICONS.gear}</span><span class="icon-btn bell">${ICONS.bell}</span></div></header><main><div class="card"><p class="muted"><b>Mon profil</b> : ta fiche, prénom, tailles, goûts… dans un tiroir.</p></div><div class="card" data-demo="medals"><p class="muted"><b>Mes médailles</b> · 3/17</p><div style="display:flex;gap:10px"><img src="medailles/collection-01-graine-d-idees.webp" width="54" height="54" alt=""><img src="medailles/offrir-01-premier-geste.webp" width="54" height="54" alt=""><img src="medailles/organisation-04-esprit-d-equipe.webp" width="54" height="54" alt=""></div></div></main>${DM.tabs('profile')}`,
-    budget: () => `${DM.hdr('Budget', false)}<main>
-      <div class="card bilan-link"><strong>Bilan de l’année</strong><small>Ce que tu as offert et dépensé</small></div>
-      <div class="card"><label>Budget global (€)<input value="150" disabled></label></div>
-      <div class="person sel"><label class="row pick-row"><input type="checkbox" checked disabled><div class="grow"><strong class="pname">Samuel</strong></div><span class="count">3</span></label>
-        <small class="blabel">Budget (plafond pour Samuel)</small><div class="range2" data-demo="slider"><div class="rv"><b>80 €</b></div><div class="rwrap"><div class="rtrack"><i style="left:0;right:84%"></i></div></div></div>
-        <div class="seg" data-demo="count"><small style="align-self:center">Nombre de cadeaux</small><span class="chip on">Peu importe</span><span class="chip">1</span><span class="chip">2</span><span class="chip">3</span><span class="chip">4+</span></div></div>
-      <button class="btn primary block">Proposer une sélection</button></main>${DM.tabs('budget')}`
-  };
-  const DEMO_STEPS = [
-    { intro: true, t: 'Visite guidée', p: 'On va faire un tour sur une <b>fausse appli</b> (rien n’est enregistré). Appuie sur les éléments qui brillent : je t’explique à quoi ils servent.' },
-    { s: () => DEMO_SCREENS.home(), k: 'new', t: 'Crée une liste', p: 'Une liste, c’est un endroit où ranger des idées de cadeaux : tes envies, ou des idées pour quelqu’un. Appuie sur <b>Nouvelle liste</b>. Tu peux choisir une <b>liste secrète</b> : fermée par un code à 6 chiffres, pour tes envies à toi.' },
-    { s: () => DEMO_SCREENS.form(), id: 'form', k: 'for', t: 'Pour qui ?', p: '<b>Pour moi</b> : tes souhaits, tes proches réservent sans que tu voies qui. <b>Pour quelqu’un</b> : tes idées pour une autre personne, qu’elle ne verra jamais. <b>Pour un proche sans compte</b> (Papa…) : tu écris son prénom, tu peux « prendre » ses cadeaux et ils comptent dans ton budget. Appuie ici pour continuer.' },
-    { s: () => DEMO_SCREENS.form(), k: 'vis', t: 'Qui peut la voir ?', p: 'Tu coches les <b>groupes</b> (Famille, Amis…) qui verront cette liste. Tu peux en cocher plusieurs. Rien de coché = liste privée. Appuie ici.' },
-    { s: () => DEMO_SCREENS.form(), k: 'save', t: 'Enregistre', p: 'Et voilà, la liste existe. Appuie sur <b>Enregistrer</b>.' },
-    { s: () => DEMO_SCREENS.list(), id: 'ajout', k: 'quick', t: 'Ajoute des idées', p: 'Tape une idée ici et valide avec <b>+</b>. L’icône <b>appareil photo</b> prend une photo en magasin en un appui. Le bouton flottant <b>Ajouter</b> propose Photo, <b>Lien</b> (l’appli récupère la photo, le nom et le prix toute seule) ou Note rapide. Appuie ici.' },
-    { s: () => DEMO_SCREENS.list(), id: 'menu', k: 'menu', t: 'Modifier, déplacer, supprimer', p: 'Le menu <b>⋯</b> de chaque carte permet de <b>modifier</b>, de <b>déplacer vers une autre liste</b> ou de <b>supprimer</b> un cadeau. Pour en déplacer plusieurs d’un coup, utilise <b>Sélectionner</b> en haut de la liste. Appuie dessus.' },
-    { s: () => DEMO_SCREENS.home({ pinned: false }), id: 'pin', k: 'pin', t: 'Épingle ta liste principale', p: 'La punaise met une liste <b>en grande tuile tout en haut</b> de l’accueil. Les autres restent en bandeaux compacts. Appuie sur la punaise.' },
-    { s: () => DEMO_SCREENS.groups(), k: 'code', t: 'Invite tes proches', p: 'Dans <b>Groupes</b>, chaque groupe a un <b>code d’invitation</b> : donne-le à tes proches pour qu’ils rejoignent le groupe et voient tes listes. Appuie sur le code.' },
-    { s: () => DEMO_SCREENS.friend(), id: 'fichemaison', k: 'fiche', t: 'La fiche de la personne', p: 'Sur la liste de quelqu’un, <b>Voir sa fiche</b> montre ses tailles, ses goûts, ses allergies. À consulter avant d’acheter. Appuie dessus.' },
-    { s: () => DEMO_SCREENS.fiche(), k: 'tab-home', t: 'Retour à la liste', p: 'Voilà sa fiche : pointure, goûts, ce qu’il n’aime pas, et sa <b>Maison</b> (taille du lit, couette, coussins…) avec un bouton <b>Copier</b> sur chaque dimension. Reviens à la liste avec l’onglet <b>Listes</b>.' },
-    { s: () => DEMO_SCREENS.friend(), id: 'take', k: 'take', t: 'Réserve un cadeau', p: '<b>Je le prends</b> : le cadeau devient « réservé » pour tous les autres, donc pas de doublon. <b>Samuel, lui, ne voit jamais</b> qui a réservé quoi. Plusieurs petits cadeaux pour un montant ? <b>Composer un lot</b>, en haut de la liste : tu coches, la barre du bas compte le total, puis « Je prends ce lot ». Appuie dessus.' },
-    { s: () => DEMO_SCREENS.friend(), id: 'pot', k: 'coin', t: 'Un gros cadeau ? Cagnotte', p: 'La pièce propose une <b>cagnotte</b> : les autres membres reçoivent la demande et choisissent de participer ou non. Celui qui l’a lancée peut la <b>clôturer</b> : il reste alors une mention discrète avec le reste à payer. L’appli organise, mais ne gère pas l’argent. Appuie sur la pièce.' },
-    { s: () => DEMO_SCREENS.pot(), k: 'part', t: 'Répondre à une cagnotte', p: 'Quand on te demande de participer, une <b>main qui salue ✋</b> apparaît. Tu peux participer avec ton montant, refuser, ou dire que tu es partant(e). Appuie sur <b>Je participe</b>.' },
-    { s: () => DEMO_SCREENS.friend(), k: 'chat', t: 'Discuter d’un cadeau', p: 'La bulle ouvre une <b>discussion</b> entre les invités (« qui s’en occupe ? »). Samuel ne la voit jamais. Appuie dessus.' },
-    { s: () => DEMO_SCREENS.budget(), id: 'budget', k: 'slider', t: 'Un budget par personne', p: 'Dans <b>Budget</b> (où se trouve aussi le <b>Bilan de l’année</b>), tu règles pour chaque personne, y compris pour celles dont tu as fait la liste toi-même (Papa…), un <b>plafond</b> (ici 80 €) et, si tu veux, un <b>nombre de cadeaux</b>. « Proposer une sélection » donne 3 idées : <b>économique</b>, <b>équilibrée</b> et <b>haut de budget</b>, avec « Une autre proposition » pour relancer. La sélection prend d’abord les cadeaux aux <b>cœurs</b>, et la <b>croix</b> d’un cadeau l’écarte pour en proposer un autre. Appuie ici.' },
-    { s: () => DEMO_SCREENS.home({ bell: true, banner: true }), id: 'notif', k: 'bell', t: 'Les notifications', p: 'Quand l’appli est ouverte, un <b>bandeau</b> te prévient (nouvelle idée, cagnotte, message, réservation). Active aussi les <b>notifications du téléphone</b> dans Réglages : tu es prévenu même appli fermée. Elles restent dans la <b>cloche</b>. On ne te prévient jamais d’une réservation sur ta propre liste. Appuie sur la cloche.' },
-    { s: () => DEMO_SCREENS.profile(), id: 'reglages', k: 'gear', t: 'Les réglages', p: 'Le <b>rouage</b> en haut à droite du profil ouvre les <b>réglages</b> : mode clair ou sombre, <b>thème de saison</b> (couleurs et décors qui changent à chaque saison, ou bleu de base), <b>thème de fête</b> (Noël, Saint-Valentin, fêtes des mères et des pères, ton anniversaire), bilan de l’année, bandeau de notifications, cette visite guidée, les nouveautés, l’installation de l’appli et la déconnexion. Appuie dessus.' },
-    { s: () => DEMO_SCREENS.profile(), id: 'medailles', k: 'medals', t: 'Tes médailles', p: 'Sous ton profil, <b>Mes médailles</b> récompensent ce que tu fais : cadeaux ajoutés, cadeaux réservés, groupes, cagnottes… Appuie sur une médaille pour voir comment l’obtenir. Une fenêtre te prévient quand tu en gagnes une. Ta fiche, elle, est rangée dans le tiroir <b>Mon profil</b>.' },
-    { outro: true, t: 'À toi de jouer !', p: 'Crée ta première liste puis invite tes proches. Tu peux refaire cette visite à tout moment dans <b>Profil → rouage → Revoir la visite guidée</b>.' }
-  ];
-  function openTour(startAt) {
-    document.getElementById('demo')?.remove();
-    let i = Math.max(0, DEMO_STEPS.findIndex((x) => x.id === startAt));
-    const el = document.createElement('div');
-    el.id = 'demo';
-    el.innerHTML = '<div class="d-screen"></div><div class="d-block"></div><div class="d-spot" hidden></div><div class="d-tip"></div>';
-    document.body.appendChild(el);
-    document.body.classList.add('noscroll');
-    const done = async () => {
-      el.remove(); document.body.classList.remove('noscroll');
-      removeEventListener('resize', place);
-      if (profile && !profile.tour_done) { try { profile.tour_done = true; await sb.from('profiles').update({ tour_done: true }).eq('id', me.id); } catch { /* reproposé */ } }
-    };
-    const next = () => { if (i >= DEMO_STEPS.length - 1) return done(); i++; paint(); };
-    function place() {
-      const st = DEMO_STEPS[i], spot = $('.d-spot', el), tip = $('.d-tip', el);
-      if (st.intro || st.outro) { spot.hidden = true; tip.className = 'd-tip mid'; tip.style.cssText = ''; return; }
-      const t = $(`[data-demo="${st.k}"]`, el);
-      if (!t) return;
-      const r = t.getBoundingClientRect(), pad = 6;
-      spot.hidden = false;
-      spot.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
-      const below = r.top < innerHeight * 0.45;
-      tip.className = 'd-tip ' + (below ? 'below' : 'above');
-      tip.style.cssText = below ? `top:${r.bottom + 18}px` : `bottom:${innerHeight - r.top + 18}px`;
-    }
-    function paint() {
-      const st = DEMO_STEPS[i];
-      if (st.s) { const h = DM.clean(st.s()); const sc = $('.d-screen', el); if (sc.dataset.k !== String(st.s)) { sc.innerHTML = h; sc.dataset.k = String(st.s); } }
-      const total = DEMO_STEPS.length - 2, n = Math.min(i, total);
-      const mid = st.intro || st.outro;
-      $('.d-tip', el).innerHTML = `${mid ? '' : `<small class="d-count">Étape ${n} sur ${total}</small>`}<h3>${st.t}</h3><p>${st.p}</p>
-        ${st.intro ? '<button class="btn primary block" data-d="next">Commencer</button>' : st.outro ? '<button class="btn primary block" data-d="next">Terminer</button>' : '<small class="d-hint">👆 Appuie sur ce qui brille</small>'}
-        ${st.outro ? '' : '<button class="d-skip" data-d="skip">Passer la visite</button>'}`;
-      requestAnimationFrame(place); setTimeout(place, 350);
-    }
-    el.addEventListener('click', (e) => {
-      const d = e.target.closest('[data-d]')?.dataset.d;
-      if (d === 'next') return next();
-      if (d === 'skip') return done();
-      const st = DEMO_STEPS[i];
-      if (e.target.closest('.d-spot') && !st.intro && !st.outro) next();
-    });
-    addEventListener('resize', place);
-    paint();
-  }
-
   /* ------------------------------------------------------------ réglages */
-  const APP_VERSION = '0.65';
+  const APP_VERSION = '0.68';
   const getTheme = () => localStorage.getItem('theme') || 'auto';
   /* ---- thèmes de saison : couleurs + décors (désactivables dans Réglages) ---- */
   const { SEASONS, FETES, seasonNow } = window.GTheme;
@@ -363,7 +247,6 @@
         <p class="hint" style="margin-top:10px">« Automatique » habille l’appli autour des fêtes : Noël (10–26 déc.), Saint-Valentin (9–14 fév.), fête des mères et fête des pères (la semaine avant), et ton anniversaire (7 jours avant et après, il passe devant les autres). Choisis une fête pour la voir tout de suite. « Bleu de base » coupe aussi les fêtes automatiques.</p></div>
       `) + tab('help', 'Bilan et aide', `
       <button class="card bilan-link" data-act="bilan-open" data-from="settings" style="width:100%;text-align:left;font:inherit"><strong>Bilan de l’année</strong><small>Ce que tu as offert et dépensé, par personne et par événement</small></button>
-      <button class="card bilan-link" data-act="tour" style="width:100%;text-align:left;font:inherit"><strong>Revoir la visite guidée</strong><small>Une fausse appli pour apprendre où appuyer</small></button>
       ${STANDALONE() ? '' : '<button class="card bilan-link" data-act="installe" style="width:100%;text-align:left;font:inherit"><strong>Installer l’appli</strong><small>Gratitude sur l’écran d’accueil de cet appareil</small></button>'}
       <button class="card bilan-link" data-act="news" style="width:100%;text-align:left;font:inherit"><strong>Nouveautés</strong><small>Tout ce qui a changé dans Gratitude</small></button>
       `) + tab('notif', 'Notifications', `
@@ -390,7 +273,7 @@
   }
 
   /* ------------------------------------------------------------ nouveautés */
-  // Règle : un changement important = une entrée ici (big: true déclenche la fenêtre « Quoi de neuf ? » pour tout le monde) + l'étape correspondante de la visite guidée.
+  // Règle : un changement important = une entrée ici (big: true déclenche la fenêtre « Quoi de neuf ? » pour tout le monde).
   const NEWS = [
     { id: '2026-12-16m', big: false, date: '16 décembre 2026', title: 'Les médailles font la fête', items: [
       { t: 'Une animation à chaque médaille gagnée', p: 'Sur n’importe quel écran, la médaille s’affiche en grand, tourne sur elle-même et des confettis tombent. Un appui pour continuer, ou pour aller voir toutes tes médailles.' }
@@ -425,53 +308,52 @@
       { t: 'Créer un compte, c’est plus évident', p: 'L’écran d’accueil propose deux onglets, « Créer un compte » et « Me connecter ». Un nouvel appareil ou un lien d’invitation ouvre directement la création de compte. Si le mail de confirmation n’arrive pas, un bouton permet de le renvoyer.' }
     ] },
     { id: '2026-12-16c', big: false, date: '16 décembre 2026', title: 'Installation facile', items: [
-      { t: 'Gratitude en un bouton', p: 'Si tu utilises Gratitude dans le navigateur, une fenêtre te propose de l’installer. Tu peux aussi le faire depuis Réglages → Installer l’appli.', step: 'reglages' }
+      { t: 'Gratitude en un bouton', p: 'Si tu utilises Gratitude dans le navigateur, une fenêtre te propose de l’installer. Tu peux aussi le faire depuis Réglages → Installer l’appli.' }
     ] },
     { id: '2026-12-16b', big: true, date: '16 décembre 2026', title: 'Quoi de neuf ?', items: [
-      { t: 'Inviter dans un groupe, sans code', p: 'Dans un groupe, touche « Inviter quelqu’un de l’appli » : tape un prénom, la personne reçoit une notification et accepte ou refuse. Tu peux aussi inviter d’un coup tous les membres d’un de tes autres groupes. Quand tu acceptes une invitation, tu choisis tout de suite les listes à partager.', step: 'menu' },
-      { t: 'Partager ses listes dès l’arrivée', p: 'En rejoignant ou en créant un groupe, une fenêtre te laisse cocher les listes à partager. Le bouton « Partager mes listes ici » reste dans la page du groupe.', step: 'menu' }
+      { t: 'Inviter dans un groupe, sans code', p: 'Dans un groupe, touche « Inviter quelqu’un de l’appli » : tape un prénom, la personne reçoit une notification et accepte ou refuse. Tu peux aussi inviter d’un coup tous les membres d’un de tes autres groupes. Quand tu acceptes une invitation, tu choisis tout de suite les listes à partager.' },
+      { t: 'Partager ses listes dès l’arrivée', p: 'En rejoignant ou en créant un groupe, une fenêtre te laisse cocher les listes à partager. Le bouton « Partager mes listes ici » reste dans la page du groupe.' }
     ] },
     { id: '2026-12-16', big: false, date: '16 décembre 2026', title: 'Cœurs de priorité', items: [
-      { t: '1, 2 ou 3 cœurs par cadeau', p: 'Sur ta liste, touche le cœur d’un cadeau : « J’aime bien », « J’aimerais vraiment » ou « Je ne peux pas vivre sans ». Les autres voient tes cœurs. Et quand tu appuies sur une notification, tu arrives directement sur le cadeau concerné.', step: 'form' },
-      { t: 'Budget : les cœurs d’abord', p: 'La sélection du Budget choisit en priorité les cadeaux aux cœurs. Un cadeau ne t’inspire pas ? Touche la croix en haut à droite : il est remplacé et ne sera plus proposé sur cet appareil.', step: 'budget' }
+      { t: '1, 2 ou 3 cœurs par cadeau', p: 'Sur ta liste, touche le cœur d’un cadeau : « J’aime bien », « J’aimerais vraiment » ou « Je ne peux pas vivre sans ». Les autres voient tes cœurs. Et quand tu appuies sur une notification, tu arrives directement sur le cadeau concerné.' },
+      { t: 'Budget : les cœurs d’abord', p: 'La sélection du Budget choisit en priorité les cadeaux aux cœurs. Un cadeau ne t’inspire pas ? Touche la croix en haut à droite : il est remplacé et ne sera plus proposé sur cet appareil.' }
     ] },
     { id: '2026-12-14', big: false, date: '14 décembre 2026', title: 'Listes secrètes', items: [
-      { t: 'Des envies fermées par un code', p: 'Quand tu crées une liste avec le +, tu peux choisir « liste secrète ». Elle est fermée par un code à 6 chiffres, que personne ne peut contourner. Tu la retrouves dans le tiroir « Listes secrètes » de ton profil. Si tu oublies le code, on ne peut pas le retrouver.', step: 'form' }
+      { t: 'Des envies fermées par un code', p: 'Quand tu crées une liste avec le +, tu peux choisir « liste secrète ». Elle est fermée par un code à 6 chiffres, que personne ne peut contourner. Tu la retrouves dans le tiroir « Listes secrètes » de ton profil. Si tu oublies le code, on ne peut pas le retrouver.' }
     ] },
     { id: '2026-12-13d', big: false, date: '13 décembre 2026', title: '14 nouvelles médailles', items: [
-      { t: '31 médailles au total', p: 'Nouvelles médailles : 300 et 1 000 cadeaux, favoris, listes créées, 100 cadeaux réservés, 500 € réservés, cagnotte lancée, groupe créé ou de 8 personnes, messages, événement, historique, photo de profil, notifications. Elles se débloquent toutes seules si tu les as déjà méritées.', step: 'medailles' }
+      { t: '31 médailles au total', p: 'Nouvelles médailles : 300 et 1 000 cadeaux, favoris, listes créées, 100 cadeaux réservés, 500 € réservés, cagnotte lancée, groupe créé ou de 8 personnes, messages, événement, historique, photo de profil, notifications. Elles se débloquent toutes seules si tu les as déjà méritées.' }
     ] },
     { id: '2026-12-13c', big: false, date: '13 décembre 2026', title: 'Médailles', items: [
-      { t: 'Des médailles à gagner', p: 'Dans ton profil, 17 médailles récompensent ce que tu fais : ajouter des cadeaux (10, 20, 50, 100, 200, 500), en réserver, créer ou rejoindre un groupe, participer à une cagnotte… Appuie sur une médaille pour voir comment l’obtenir. Une médaille gagnée ne se perd jamais.', step: 'medailles' },
-      { t: 'Profil rangé dans un tiroir', p: 'Ta fiche (photo, tailles, maison, goûts…) est maintenant dans le tiroir « Mon profil », fermé par défaut.', step: 'medailles' }
+      { t: 'Des médailles à gagner', p: 'Dans ton profil, 17 médailles récompensent ce que tu fais : ajouter des cadeaux (10, 20, 50, 100, 200, 500), en réserver, créer ou rejoindre un groupe, participer à une cagnotte… Appuie sur une médaille pour voir comment l’obtenir. Une médaille gagnée ne se perd jamais.' },
+      { t: 'Profil rangé dans un tiroir', p: 'Ta fiche (photo, tailles, maison, goûts…) est maintenant dans le tiroir « Mon profil », fermé par défaut.' }
     ] },
     { id: '2026-12-13b', big: false, date: '13 décembre 2026', title: 'Notifications sur le téléphone', items: [
-      { t: 'Prévenu même appli fermée', p: 'Dans Réglages → Notifications, « Activer sur ce téléphone ». Tu reçois une notification quand quelqu’un réserve un cadeau dans une liste que tu vois, quand une idée est ajoutée à une liste partagée, ou pour une cagnotte ou un message. Tu choisis ce que tu veux recevoir, et un bouton envoie un test. Jamais de notification de réservation sur ta propre liste. Sur iPhone, ajoute d’abord l’appli à l’écran d’accueil.', step: 'notif' }
+      { t: 'Prévenu même appli fermée', p: 'Dans Réglages → Notifications, « Activer sur ce téléphone ». Tu reçois une notification quand quelqu’un réserve un cadeau dans une liste que tu vois, quand une idée est ajoutée à une liste partagée, ou pour une cagnotte ou un message. Tu choisis ce que tu veux recevoir, et un bouton envoie un test. Jamais de notification de réservation sur ta propre liste. Sur iPhone, ajoute d’abord l’appli à l’écran d’accueil.' }
     ] },
     { id: '2026-12-13', big: false, date: '13 décembre 2026', title: 'Déplacer des cadeaux', items: [
-      { t: 'Changer un cadeau de liste', p: 'Dans le menu ⋯ d’un cadeau, « Déplacer vers… » le range dans une autre de tes listes. Avec « Sélectionner » en haut de la liste, tu en déplaces plusieurs d’un coup, et tu peux annuler juste après.', step: 'menu' }
+      { t: 'Changer un cadeau de liste', p: 'Dans le menu ⋯ d’un cadeau, « Déplacer vers… » le range dans une autre de tes listes. Avec « Sélectionner » en haut de la liste, tu en déplaces plusieurs d’un coup, et tu peux annuler juste après.' }
     ] },
     { id: '2026-12-09', big: false, date: '9 décembre 2026', title: 'Composer un lot', items: [
-      { t: 'Composer un lot', p: 'Sur la liste d’un proche, « Composer un lot » te laisse cocher plusieurs cadeaux pour un montant. Une barre affiche le total et ce qu’il reste, les cadeaux trop chers se grisent, et « Je prends ce lot » réserve tout d’un coup.', step: 'take' }
+      { t: 'Composer un lot', p: 'Sur la liste d’un proche, « Composer un lot » te laisse cocher plusieurs cadeaux pour un montant. Une barre affiche le total et ce qu’il reste, les cadeaux trop chers se grisent, et « Je prends ce lot » réserve tout d’un coup.' }
     ] },
     { id: '2026-12-07', big: false, date: '7 décembre 2026', title: 'Listes pour un proche sans compte', items: [
-      { t: 'Réserver sur ta liste pour Papa', p: 'Quand tu crées une liste, choisis « Pour un proche sans compte » et écris son prénom. Tu peux alors appuyer sur « Je le prends » sur ses cadeaux, et ils comptent dans ton écran Budget.', step: 'form' }
+      { t: 'Réserver sur ta liste pour Papa', p: 'Quand tu crées une liste, choisis « Pour un proche sans compte » et écris son prénom. Tu peux alors appuyer sur « Je le prends » sur ses cadeaux, et ils comptent dans ton écran Budget.' }
     ] },
     { id: '2026-12-06c', big: false, date: '6 décembre 2026', title: 'Thèmes de fête', items: [
-      { t: 'Thèmes de fête', p: 'L’appli se pare pour Noël, la Saint-Valentin, la fête des mères, la fête des pères et ton anniversaire (7 jours avant et après). Réglages → Apparence → Thème de fête : automatique, désactivé, ou un thème précis pour le voir tout de suite.', step: 'reglages' }
+      { t: 'Thèmes de fête', p: 'L’appli se pare pour Noël, la Saint-Valentin, la fête des mères, la fête des pères et ton anniversaire (7 jours avant et après). Réglages → Apparence → Thème de fête : automatique, désactivé, ou un thème précis pour le voir tout de suite.' }
     ] },
     { id: '2026-12-06b', big: true, date: '6 décembre 2026', title: 'Quoi de neuf ?', items: [
-      { t: 'Thèmes de saison', p: 'L’appli change de couleurs et de décors à chaque saison : hiver, printemps, été, automne. Tu peux rester sur le bleu d’origine, ou choisir une saison, dans Réglages → Apparence.', step: 'reglages' },
-      { t: 'Maison et fondamentaux', p: 'Ton profil a deux nouveaux tiroirs : Maison (lit, couette, coussins…) et Mes fondamentaux (téléphone, couleurs, marques). Sur la fiche d’un proche, un bouton Copier sur chaque dimension.', step: 'fichemaison' },
-      { t: 'Budget en 3 propositions', p: 'Un plafond par personne, un nombre de cadeaux si tu veux, et trois propositions : économique, équilibrée, haut de budget.', step: 'budget' },
-      { t: 'Photo et ajout plus discrets', p: 'Plus de bouton rond flottant : l’icône appareil photo est dans la barre « Idée rapide » d’une liste, et « Ajouter » propose Photo, Lien ou Note rapide.', step: 'ajout' }
+      { t: 'Thèmes de saison', p: 'L’appli change de couleurs et de décors à chaque saison : hiver, printemps, été, automne. Tu peux rester sur le bleu d’origine, ou choisir une saison, dans Réglages → Apparence.' },
+      { t: 'Maison et fondamentaux', p: 'Ton profil a deux nouveaux tiroirs : Maison (lit, couette, coussins…) et Mes fondamentaux (téléphone, couleurs, marques). Sur la fiche d’un proche, un bouton Copier sur chaque dimension.' },
+      { t: 'Budget en 3 propositions', p: 'Un plafond par personne, un nombre de cadeaux si tu veux, et trois propositions : économique, équilibrée, haut de budget.' },
+      { t: 'Photo et ajout plus discrets', p: 'Plus de bouton rond flottant : l’icône appareil photo est dans la barre « Idée rapide » d’une liste, et « Ajouter » propose Photo, Lien ou Note rapide.' }
     ] },
     { id: '2026-12-06', big: true, date: '6 décembre 2026', title: 'Quoi de neuf ?', items: [
-      { t: 'Cagnotte sur proposition', p: 'Propose une cagnotte pour un gros cadeau : chacun répond « Je participe », « Je ne participe pas » ou « Je suis partant(e) ». Une main ✋ te prévient quand on attend ta réponse.', step: 'pot' },
-      { t: 'Notifications en bandeau', p: 'Quand l’appli est ouverte, un bandeau saumon t’avertit : nouvelle idée, cagnotte, message. Les cagnottes et messages restent dans la cloche.', step: 'notif' },
-      { t: 'Cartes plus claires', p: 'Un bouton « Je le prends » pleine largeur, puis cagnotte, discussion et menu ⋯ (modifier, supprimer) sur une ligne.', step: 'menu' },
-      { t: 'Listes épinglées', p: 'Épingle ta liste principale : elle passe en grande tuile en haut, les autres deviennent des bandeaux compacts.', step: 'pin' },
-      { t: 'Visite guidée', p: 'Une fausse appli te montre où appuyer et pourquoi. Tu peux la refaire dans Profil.', step: null }
+      { t: 'Cagnotte sur proposition', p: 'Propose une cagnotte pour un gros cadeau : chacun répond « Je participe », « Je ne participe pas » ou « Je suis partant(e) ». Une main ✋ te prévient quand on attend ta réponse.' },
+      { t: 'Notifications en bandeau', p: 'Quand l’appli est ouverte, un bandeau saumon t’avertit : nouvelle idée, cagnotte, message. Les cagnottes et messages restent dans la cloche.' },
+      { t: 'Cartes plus claires', p: 'Un bouton « Je le prends » pleine largeur, puis cagnotte, discussion et menu ⋯ (modifier, supprimer) sur une ligne.' },
+      { t: 'Listes épinglées', p: 'Épingle ta liste principale : elle passe en grande tuile en haut, les autres deviennent des bandeaux compacts.' }
     ] }
   ];
   const lastBig = () => NEWS.find((n) => n.big);
@@ -483,7 +365,7 @@
   }
   function openNews(history) {
     const list = history ? NEWS : [lastBig()];
-    const body = openModal(history ? 'Nouveautés' : 'Quoi de neuf ?', list.map((n) => `${history ? `<h3 class="news-date">${n.date}</h3>` : ''}${n.items.map((x) => `<div class="news-card"><strong>${x.t}</strong><p>${x.p}</p>${x.step ? `<button class="btn small" data-act="news-tour" data-step="${x.step}">Voir comment ça marche</button>` : ''}</div>`).join('')}`).join('') + (history ? '' : '<button class="btn primary block" data-act="close-modal" style="margin-top:6px">Compris</button>'));
+    const body = openModal(history ? 'Nouveautés' : 'Quoi de neuf ?', list.map((n) => `${history ? `<h3 class="news-date">${n.date}</h3>` : ''}${n.items.map((x) => `<div class="news-card"><strong>${x.t}</strong><p>${x.p}</p></div>`).join('')}`).join('') + (history ? '' : '<button class="btn primary block" data-act="close-modal" style="margin-top:6px">Compris</button>'));
     if (!history) { markNewsSeen(); }
     return body;
   }
@@ -746,25 +628,49 @@
   }
 
   /* ------------------------------------------------------------ connexion */
-  // Présentation de l'appli : 4 cartes, vue une seule fois avant l'inscription (et à la demande).
-  const INTRO = [
-    ['gift', 'Fini le « tu veux quoi pour Noël ? »', 'Cette appli est faite pour les familles et les amis qui en ont marre de se demander : « Tu veux quoi pour Noël ? Pour ton anniversaire ? »'],
-    ['heart', 'Notez ce qui vous plaît', 'Dans cette appli, vous êtes invités tout au long de l’année à ajouter les objets, vêtements, livres… qui vous plaisent et que vous ne voulez pas oublier. C’est pour vous, mais aussi pour vos proches.'],
-    ['users', 'Pensez aussi à vos proches', 'Si quelque chose vous interpelle et que vous vous dites « ce serait parfait pour ma belle-mère ou pour mon père », vous pouvez lui créer une liste pour ne pas oublier le moment venu et lui faire un joli cadeau.'],
-    ['lock', 'Des idées, sans obligation', 'Bien sûr, les listes que vous partagez et celles qui sont partagées avec vous ne sont que des idées : ce que vous aimez, ou ce dont vous avez besoin.']
+  // Présentation de l'appli avant l'inscription : une question de départ, puis 2 ou 3 cartes courtes
+  // selon la réponse. Vue une seule fois (et à la demande via « Comment ça marche ? »).
+  const INTRO_CARTES = {
+    envies: ['heart', 'Notez ce qui vous plaît', 'Objets, vêtements, livres… ajoutez en un geste ce qui vous plaît, au fil de l’année. Vos proches sauront quoi vous offrir.'],
+    proches: ['users', 'Pensez à vos proches', 'Une idée parfaite pour votre père ou votre belle-mère ? Créez-lui une liste pour ne pas l’oublier le moment venu.'],
+    doublon: ['gift', 'Zéro doublon, zéro spoil', 'Réservez un cadeau : les autres voient qu’il est pris, mais jamais la personne concernée.'],
+    idees: ['lock', 'Des idées, sans obligation', 'Les listes partagées ne sont que des envies et des besoins. Personne n’est obligé d’acheter quoi que ce soit.']
+  };
+  const INTRO_CHOIX = [
+    ['me', 'heart', 'Noter mes envies', 'Pour ne plus répondre « je sais pas »', ['envies', 'idees']],
+    ['give', 'gift', 'Offrir à mes proches', 'Pour trouver le bon cadeau', ['proches', 'doublon']],
+    ['both', 'users', 'Les deux', 'Mes envies et celles des autres', ['envies', 'proches', 'doublon']]
   ];
   function renderIntro(done) {
-    let i = 0;
+    let i = -1, suite = [];   // -1 = écran de la question
     const finish = () => { if (!window.GPREVIEW) { try { localStorage.setItem('introVu', '1'); } catch { /* sans effet */ } } done(); };
     const draw = () => {
-      const [ic, t, p] = INTRO[i], last = i === INTRO.length - 1;
-      root.innerHTML = `<div class="auth"><div class="auth-card intro">
+      if (i < 0) {
+        root.innerHTML = `<div class="auth"><div class="auth-card intro step">
+          <div class="logo big">${LOGO}</div>
+          <h1>Qu’est-ce qui vous amène ?</h1>
+          <p class="intro-p ask">Choisissez, on vous montre l’essentiel en quelques secondes.</p>
+          <div class="intro-choix">${INTRO_CHOIX.map(([k, ic, t, s]) => `<button type="button" class="choix" data-k="${k}"><span class="choix-ic">${ICONS[ic]}</span><span class="choix-tx"><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join('')}</div>
+          <button class="link" id="introSkip" type="button">Passer</button></div></div>`;
+        $$('.choix').forEach((b) => {
+          b.onclick = () => {
+            suite = INTRO_CHOIX.find((c) => c[0] === b.dataset.k)[4];
+            if (!window.GPREVIEW) { try { localStorage.setItem('introChoix', b.dataset.k); } catch { /* sans effet */ } }
+            i = 0; draw();
+          };
+        });
+        $('#introSkip').onclick = finish;
+        return;
+      }
+      const [ic, t, p] = INTRO_CARTES[suite[i]], last = i === suite.length - 1;
+      root.innerHTML = `<div class="auth"><div class="auth-card intro step">
         <div class="intro-ic">${ICONS[ic] || ICONS.gift}</div>
         <h1>${esc(t)}</h1><p class="intro-p">${esc(p)}</p>
-        <div class="dots" aria-hidden="true">${INTRO.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="dots" aria-hidden="true">${suite.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
         <button class="btn primary block" id="introNext" type="button">${last ? 'C’est parti' : 'Suivant'}</button>
-        ${last ? '' : '<button class="link" id="introSkip" type="button">Passer</button>'}</div></div>`;
+        <div class="intro-nav"><button class="link" id="introBack" type="button">Retour</button>${last ? '' : '<button class="link" id="introSkip" type="button">Passer</button>'}</div></div></div>`;
       $('#introNext').onclick = () => { if (last) finish(); else { i += 1; draw(); } };
+      $('#introBack').onclick = () => { i -= 1; draw(); };
       const sk = $('#introSkip'); if (sk) sk.onclick = finish;
     };
     draw();
@@ -2464,7 +2370,6 @@
   /* ------------------------------------------------------------ actions (clics) */
   const acts = {
     'close-modal': () => closeModal(),
-    tour: () => openTour(),
     fete: (el) => { localStorage.setItem('fete', el.dataset.v); applyTheme(); $$('[data-act=fete]').forEach((b) => b.classList.toggle('on', b === el)); },
     season: (el) => { localStorage.setItem('season', el.dataset.v); applyTheme(); $$('[data-act=season]').forEach((b) => b.classList.toggle('on', b === el)); },
     theme: (el) => { localStorage.setItem('theme', el.dataset.v); applyTheme(); $$('[data-act=theme]').forEach((b) => b.classList.toggle('on', b === el)); },
@@ -2491,7 +2396,6 @@
       <p>Avec « Continuer avec Google », l’appli reçoit seulement ton e-mail, ton nom et ta photo de profil. <a href="confidentialite.html" target="_blank" rel="noopener">Version complète en ligne</a></p>
       <h3 class="news-date">Propriété</h3>
       <p>Le nom, le logo et l’application Gratitude appartiennent à Isara. © 2026 Isara, tous droits réservés.</p>`),
-    'news-tour': (el) => { closeModal(); openTour(el.dataset.step); },
     chip: (el) => { ui.bucket = el.dataset.b; ui.limit = 30; paintList(); },
     'more-items': () => { ui.limit += 40; paintList(); },
     'sel-start': () => { ui.sel = { listId: cur.list.id, ids: new Set() }; paintList(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
@@ -3232,7 +3136,7 @@
     window.addEventListener('online', () => { flushOutbox().then(() => route()); });
     window.addEventListener('offline', () => { if (me && profile) route(); });
     await route();
-    if (me && profile && !profile.tour_done) { markNewsSeen(); setTimeout(() => openTour(), 700); }
+    if (me && profile && !profile.tour_done) { markNewsSeen(); profile.tour_done = true; sb.from('profiles').update({ tour_done: true }).eq('id', me.id).then(() => {}, () => {}); }
     else if (me && profile && lastBig() && profile.news_seen !== lastBig().id) setTimeout(() => openNews(false), 900);
     if (me && profile) { pushSync().catch(() => {}); runPendingShare().catch(fail); flushOutbox().catch(() => {}); sb.rpc('pot_reminders').then(refreshNotifs, refreshNotifs); setInterval(refreshNotifs, 20000); sb.channel('notif-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${me.id}` }, () => refreshNotifs()).subscribe(); }
   }
@@ -3248,7 +3152,7 @@
     const showNotif = (force) => play(() => renderNotifIntro(showFiche, force));
     const SCREENS = [
       ['Installation de l’appli', () => play(() => window.Installe && window.Installe.apercu && window.Installe.apercu())],
-      ['Présentation en 4 cartes', () => play(() => renderIntro(openMenu))],
+      ['Présentation (question + cartes)', () => play(() => renderIntro(openMenu))],
       ['Créer un compte', () => play(() => renderAuth(true, 'signup'))],
       ['Se connecter', () => play(() => renderAuth(true, 'login'))],
       ['« Bienvenue ! » (prénom)', () => play(() => renderProfileSetup())],
