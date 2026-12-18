@@ -122,115 +122,44 @@
   }
   function closeModal() { $('.modal')?.remove(); document.body.classList.remove('noscroll'); }
 
-  /* ------------------------------------------------------------ visite jouable (fausse appli, rien n'est enregistré)
-     On touche vraiment : créer une liste, ajouter une idée, mettre un cœur, inviter, réserver.
-     choix = 'me' | 'give' | 'both' (réponse à la question de départ) : le parcours s'adapte. */
+  /* ------------------------------------------------------------ visite en images : de vraies captures de l'appli, à faire glisser
+     Chaque écran a un cercle sur le geste à faire et une phrase. choix = 'me' | 'give' | 'both' (question de départ). */
+  const VISITE = {
+    liste: { img: 'accueil', ring: [71.28, 1.79, 11.28, 5.64], t: 'Créez une liste', p: 'Touchez le <b>+</b> : une liste pour vos envies, ou pour garder des idées pour un proche.' },
+    idee: { img: 'liste', ring: [4.1, 23.62, 91.79, 6.31], t: 'Ajoutez une idée', p: 'Tapez ce qui vous plaît, ajoutez une photo ou collez un lien. Rien de plus.' },
+    coeur: { img: 'liste', ring: [7.69, 46.75, 16.15, 3.46], t: 'Mettez des cœurs', p: 'Un, deux ou trois cœurs : vos proches voient ce que vous voulez vraiment.' },
+    inviter: { img: 'inviter', ring: [8.21, 15.79, 83.59, 6.31], t: 'Invitez votre famille', p: 'Un lien ou un code, et ils rejoignent votre groupe. Chacun garde ses propres listes.' },
+    reserver: { img: 'reserver', ring: [6.67, 54.83, 39.23, 4.73], t: 'Réservez sans spoil', p: '« Je le prends » : les autres voient qu’il est pris, mais jamais la personne concernée.' }
+  };
+  const VISITE_FLOW = { me: ['liste', 'idee', 'coeur', 'inviter'], give: ['liste', 'idee', 'inviter', 'reserver'], both: ['liste', 'idee', 'coeur', 'inviter', 'reserver'] };
   function openVisite(choix, done) {
     document.getElementById('visite')?.remove();
-    const FLOW = { me: ['new', 'save', 'add', 'heart', 'invite'], give: ['new', 'save', 'add', 'take'], both: ['new', 'save', 'add', 'heart', 'invite', 'take'] };
-    const flow = FLOW[choix] || FLOW.both;
-    const proche = choix === 'give';
-    const NOM = proche ? 'Idées pour Papa' : 'Noël 2026';
-    const st = { k: 0, scr: 'home', idea: '', hearts: 0, invited: false, taken: false, flash: false };
-    const STEPS = {
-      new: { scr: 'home', sel: '[data-v="new"]', t: 'Créez une liste', p: 'Une liste, c’est l’endroit où ranger vos idées de cadeaux. Touchez <b>Nouvelle liste</b>.' },
-      save: { scr: 'form', sel: '[data-v="save"]', t: 'Choisissez qui la voit', p: 'Vous décidez ici quels groupes (famille, amis…) verront cette liste. Touchez <b>Enregistrer</b>.' },
-      add: { scr: 'list', sel: '[data-v="quick"]', t: 'Ajoutez une idée', p: `Tapez ${proche ? 'une idée pour Papa' : 'ce qui vous plaît'} (ex : « ${proche ? 'Écharpe' : 'Plaid'} ») puis touchez <b>+</b>.` },
-      heart: { scr: 'list', sel: '[data-v="heart"]', t: 'Dites si c’est important', p: 'Les cœurs montrent à vos proches ce que vous voulez vraiment. Touchez le cœur.' },
-      invite: { scr: 'groups', sel: '[data-v="invite"]', t: 'Invitez vos proches', p: 'Chaque groupe a son lien d’invitation. Touchez <b>Inviter</b> et envoyez-le par message.' },
-      take: { scr: 'friend', sel: '[data-v="take"]', t: 'Réservez sans spoil', p: 'Sur la liste de Samuel, touchez <b>Je le prends</b> : les autres voient qu’il est pris, <b>Samuel ne le voit jamais</b>.' }
-    };
-    const hdr = (title, back) => `<header class="top">${back ? `<span class="icon-btn" style="border-color:transparent;margin-left:-8px">${ICONS.back}</span>` : `<span class="logo">${LOGO}</span>`}<h1>${esc(title)}</h1><div class="top-actions"><span class="icon-btn bell">${ICONS.bell}</span></div></header>`;
-    const tabs = (on) => `<nav class="tabs">${[['home', ICONS.gift, 'Listes'], ['groups', ICONS.users, 'Groupes'], ['budget', ICONS.wallet, 'Budget'], ['profile', ICONS.user, 'Profil']].map(([k, i, l]) => `<a class="${on === k ? 'on' : ''}">${i}<span>${l}</span></a>`).join('')}</nav>`;
-    const card = (t, foot) => `<article class="item"><div class="open"><div class="pic">${ICONS.gift}</div><div class="body"><h3>${esc(t)}</h3></div></div><div class="foot">${foot}</div></article>`;
-    const SCR = {
-      home: () => `${hdr('Mes listes', false)}<main>
-        <form class="qa"><input placeholder="Idée rapide : tapez et validez…" disabled><button class="btn primary" type="button">${ICONS.plus}</button></form>
-        <div class="bands">
-          <div class="band"><a><strong>${proche ? 'Pour Samuel' : 'Mon anniversaire'}</strong><span class="gbs"><i class="gb">Famille</i></span><b class="count">${proche ? 3 : 4}</b></a></div>
-          <div class="band new" data-v="new">${ICONS.plus}<span>Nouvelle liste</span></div>
-        </div></main>${tabs('home')}`,
-      form: () => `${hdr('Nouvelle liste', true)}<main><div class="card" style="display:grid;gap:12px">
-        <label>Nom de la liste<input value="${esc(NOM)}" disabled></label>
-        <label>Pour qui ?<select disabled><option>${proche ? 'Pour quelqu’un d’autre : Papa' : 'Pour moi (mes souhaits)'}</option></select></label>
-        <div class="checks"><span class="section-title">Visible dans</span><label class="check"><input type="checkbox" checked disabled> Famille</label><label class="check"><input type="checkbox" checked disabled> Amis</label><label class="check"><input type="checkbox" disabled> Collègues</label></div>
-        <button class="btn primary block" data-v="save">Enregistrer</button></div></main>${tabs('home')}`,
-      list: () => `${hdr(NOM, true)}<main>
-        <form class="qa" data-v="quick"><input id="vIdea" placeholder="Idée rapide : tapez et validez…" maxlength="40" autocomplete="off" enterkeyhint="done"><button class="btn" type="button" tabindex="-1">${ICONS.camera}</button><button class="btn primary" type="submit" data-v="plus" aria-label="Ajouter">${ICONS.plus}</button></form>
-        <div class="items">${st.idea ? card(st.idea, st.hearts
-          ? `<span class="btn small primary block">${ICONS.heart.repeat(st.hearts)} Je ne peux pas vivre sans</span><div class="icons"><span></span><span></span><span class="icon-btn">${ICONS.more}</span></div>`
-          : `<span class="btn small block" data-v="heart">${ICONS.heart} Marquer prioritaire</span><div class="icons"><span></span><span></span><span class="icon-btn">${ICONS.more}</span></div>`) : ''}</div></main>${tabs('home')}`,
-      groups: () => `${hdr('Groupes', false)}<main><div class="card"><h3>Famille</h3><small>4 membres</small>
-        <div class="rrow" style="margin-top:10px"><span class="grow">Lien d’invitation</span><button class="btn small primary" data-v="invite">${ICONS.users} Inviter</button></div></div></main>${tabs('groups')}`,
-      friend: () => `${hdr('Samuel', true)}<main><div class="row"><span class="badge">${ICONS.user}Liste de Samuel</span></div><div class="items">
-        ${card('Casque audio', st.taken
-          ? `<div class="rline"><span class="who">Réservé par vous</span></div><div class="icons"><span></span><span></span><span></span></div>`
-          : `<span class="btn small primary block" data-v="take">Je le prends</span><div class="icons"><span></span><span class="icon-btn">${ICONS.chat}</span><span></span></div>`)}
-        ${card('Pull en laine', `<div class="rline"><span class="who">Réservé</span></div><div class="icons"><span></span><span></span><span></span></div>`)}
-        </div></main>${tabs('home')}`
-    };
+    const flow = VISITE_FLOW[choix] || VISITE_FLOW.both;
+    flow.forEach((k) => { const im = new Image(); im.src = `visite/${VISITE[k].img}.webp`; });   // préchargement : le glissement reste fluide
     const el = document.createElement('div');
-    el.id = 'visite';
-    el.innerHTML = '<div class="v-screen"></div><div class="v-dim"><i></i><i></i><i></i><i></i></div><div class="v-ring" hidden></div><div class="v-tip"></div>';
+    el.id = 'visite'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Comment ça marche');
+    el.innerHTML = `<div class="vs-top"><span class="vs-count"></span><button class="link" data-v="skip" type="button">Passer</button></div>
+      <div class="vs-track">${flow.map((k, n) => { const s = VISITE[k], [x, y, w, h] = s.ring; return `<section class="vs-slide" aria-label="Étape ${n + 1} sur ${flow.length}">
+        <div class="vs-stage"><div class="vs-phone"><img src="visite/${s.img}.webp" alt="" width="780" height="1560" decoding="async"><i class="vs-ring" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></div></div>
+        <h2>${s.t}</h2><p>${s.p}</p></section>`; }).join('')}</div>
+      <div class="vs-bottom"><div class="dots" aria-hidden="true">${flow.map(() => '<i></i>').join('')}</div><button class="btn primary block" data-v="next" type="button"></button></div>`;
     document.body.appendChild(el);
     document.body.classList.add('noscroll');
-    const $s = (q) => el.querySelector(q);
-    const close = (fin) => { el.remove(); document.body.classList.remove('noscroll'); removeEventListener('resize', place); if (fin && done) done(); };
-    const cur = () => STEPS[flow[st.k]];
-    function place() {
-      const s = cur(), ring = $s('.v-ring'), dim = [...el.querySelectorAll('.v-dim i')], tip = $s('.v-tip');
-      if (!s || st.flash) { ring.hidden = true; dim.forEach((d) => { d.style.cssText = 'left:0;top:0;width:100%;height:100%'; }); tip.className = 'v-tip mid'; tip.style.cssText = ''; return; }
-      const t = $s(s.sel); if (!t) return;
-      const r = t.getBoundingClientRect(), pad = 6, W = innerWidth, H = innerHeight;
-      const x1 = Math.max(0, r.left - pad), y1 = Math.max(0, r.top - pad), x2 = Math.min(W, r.right + pad), y2 = Math.min(H, r.bottom + pad);
-      dim[0].style.cssText = `left:0;top:0;width:100%;height:${y1}px`;
-      dim[1].style.cssText = `left:0;top:${y2}px;width:100%;height:${Math.max(0, H - y2)}px`;
-      dim[2].style.cssText = `left:0;top:${y1}px;width:${x1}px;height:${y2 - y1}px`;
-      dim[3].style.cssText = `left:${x2}px;top:${y1}px;width:${Math.max(0, W - x2)}px;height:${y2 - y1}px`;
-      ring.hidden = false;
-      ring.style.cssText = `left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px`;
-      const below = r.top < H * 0.45;
-      tip.className = 'v-tip ' + (below ? 'below' : 'above');
-      tip.style.cssText = below ? `top:${r.bottom + 18}px` : `bottom:${H - r.top + 18}px`;
-    }
-    function paint() {
-      const s = cur(), tip = $s('.v-tip');
-      if (s) st.scr = ((st.flash && STEPS[flow[st.k + 1]]) || s).scr;
-      $s('.v-screen').innerHTML = (SCR[st.scr] || SCR.home)();
-      if (!s) {
-        tip.innerHTML = `<h3>Vous connaissez l’essentiel !</h3><p>Il ne reste qu’à créer votre compte (30 secondes). Ce que vous venez d’essayer marche pareil pour de vrai.</p><button class="btn primary block" data-v="fin">Créer mon compte</button>`;
-      } else if (st.flash) {
-        tip.innerHTML = '<h3 class="v-ok">Bien joué ✓</h3>';
-      } else {
-        tip.innerHTML = `<small class="v-count">Geste ${st.k + 1} sur ${flow.length}</small><h3>${s.t}</h3><p>${s.p}</p><button class="v-skip" data-v="skip">Passer la visite</button>`;
-      }
-      requestAnimationFrame(place); setTimeout(place, 350);
-      if (s && s === STEPS.add && !st.flash) setTimeout(() => $s('#vIdea')?.focus({ preventScroll: true }), 400);
-    }
-    const next = () => {
-      st.flash = true; paint();
-      setTimeout(() => { st.flash = false; st.k += 1; paint(); }, 750);
+    const track = el.querySelector('.vs-track'), btn = el.querySelector('[data-v=next]'), count = el.querySelector('.vs-count');
+    let idx = 0;
+    const show = () => {
+      el.querySelectorAll('.dots i').forEach((d, n) => d.classList.toggle('on', n === idx));
+      count.textContent = `${idx + 1} / ${flow.length}`;
+      btn.textContent = idx === flow.length - 1 ? 'Créer mon compte' : 'Suivant';
     };
+    const close = () => { el.remove(); document.body.classList.remove('noscroll'); if (done) done(); };
+    track.addEventListener('scroll', () => { const n = Math.round(track.scrollLeft / track.clientWidth); if (n !== idx) { idx = Math.max(0, Math.min(flow.length - 1, n)); show(); } }, { passive: true });
     el.addEventListener('click', (e) => {
-      const d = e.target.closest('[data-v]')?.dataset.v, s = cur();
-      if (d === 'skip') return close(true);
-      if (d === 'fin') return close(true);
-      if (!s || st.flash) return;
-      if (d === 'new' && s === STEPS.new) { st.scr = 'form'; return next(); }
-      if (d === 'save' && s === STEPS.save) return next();
-      if (d === 'heart' && s === STEPS.heart) { st.hearts = 3; return next(); }
-      if (d === 'invite' && s === STEPS.invite) { st.invited = true; try { toast('Lien copié (démo)'); } catch { /* sans effet */ } return next(); }
-      if (d === 'take' && s === STEPS.take) { st.taken = true; return next(); }
+      const d = e.target.closest('[data-v]')?.dataset.v;
+      if (d === 'skip') return close();
+      if (d === 'next') { if (idx >= flow.length - 1) return close(); track.scrollTo({ left: track.clientWidth * (idx + 1), behavior: 'smooth' }); }
     });
-    el.addEventListener('submit', (e) => {
-      e.preventDefault(); e.stopPropagation();   // la fausse appli ne doit pas déclencher les vrais formulaires
-      const s = cur(); if (!s || s !== STEPS.add || st.flash) return;
-      const v = ($s('#vIdea')?.value || '').trim() || (proche ? 'Écharpe' : 'Plaid');
-      st.idea = v.slice(0, 40);
-      next();
-    });
-    addEventListener('resize', place);
-    paint();
+    show();
   }
 
   /* ------------------------------------------------------------ réglages */
@@ -359,7 +288,7 @@
       `) + tab('help', 'Bilan et aide', `
       <button class="card bilan-link" data-act="bilan-open" data-from="settings" style="width:100%;text-align:left;font:inherit"><strong>Bilan de l’année</strong><small>Ce que tu as offert et dépensé, par personne et par événement</small></button>
       ${STANDALONE() ? '' : '<button class="card bilan-link" data-act="installe" style="width:100%;text-align:left;font:inherit"><strong>Installer l’appli</strong><small>Gratitude sur l’écran d’accueil de cet appareil</small></button>'}
-      <button class="card bilan-link" data-act="visite" style="width:100%;text-align:left;font:inherit"><strong>Revoir la visite</strong><small>Une fausse appli où l’on touche pour apprendre</small></button>
+      <button class="card bilan-link" data-act="visite" style="width:100%;text-align:left;font:inherit"><strong>Revoir la visite</strong><small>Les écrans clés en images, à faire glisser</small></button>
       <button class="card bilan-link" data-act="news" style="width:100%;text-align:left;font:inherit"><strong>Nouveautés</strong><small>Tout ce qui a changé dans Gratitude</small></button>
       `) + tab('notif', 'Notifications', `
       <div class="card"><label class="check"><input type="checkbox" id="bannerOn" ${nb ? '' : 'checked'}> Afficher le bandeau en haut de l’appli</label>
@@ -387,8 +316,8 @@
   /* ------------------------------------------------------------ nouveautés */
   // Règle : un changement important = une entrée ici (big: true déclenche la fenêtre « Quoi de neuf ? » pour tout le monde).
   const NEWS = [
-    { id: '2026-12-18a', big: false, date: '18 décembre 2026', title: 'Une visite où l’on touche vraiment', items: [
-      { t: 'Revoir la visite', p: 'Une fausse appli te fait essayer les gestes clés : créer une liste, ajouter une idée, mettre un cœur, inviter, réserver sans spoil. Rien n’est enregistré. Tu la retrouves dans Réglages → Bilan et aide.' }
+    { id: '2026-12-18a', big: false, date: '18 décembre 2026', title: 'La visite en images', items: [
+      { t: 'Revoir la visite', p: 'Les écrans clés de l’appli en vraies captures, à faire glisser : créer une liste, ajouter une idée, mettre des cœurs, inviter, réserver sans spoil. Tu la retrouves dans Réglages → Bilan et aide.' }
     ] },
     { id: '2026-12-16m', big: false, date: '16 décembre 2026', title: 'Les médailles font la fête', items: [
       { t: 'Une animation à chaque médaille gagnée', p: 'Sur n’importe quel écran, la médaille s’affiche en grand, tourne sur elle-même et des confettis tombent. Un appui pour continuer, ou pour aller voir toutes tes médailles.' }
@@ -710,6 +639,7 @@
     } catch { /* hors ligne */ }
   }
   function shell({ title, back, tab, actions = '' }) {
+    coachClear();
     let v = $('#view');
     if (!v) {
       root.innerHTML = `<div id="topbar"></div><main id="view"></main><nav class="tabs" id="tabbar"></nav>`;
@@ -783,7 +713,7 @@
         <div class="intro-ic">${ICONS[ic] || ICONS.gift}</div>
         <h1>${esc(t)}</h1><p class="intro-p">${esc(p)}</p>
         <div class="dots" aria-hidden="true">${suite.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-        <button class="btn primary block" id="introNext" type="button">${last ? 'Essayer l’appli' : 'Suivant'}</button>
+        <button class="btn primary block" id="introNext" type="button">${last ? 'Voir comment ça marche' : 'Suivant'}</button>
         <div class="intro-nav"><button class="link" id="introBack" type="button">Retour</button>${last ? '' : '<button class="link" id="introSkip" type="button">Passer</button>'}</div></div></div>`;
       $('#introNext').onclick = () => { if (last) openVisite(choixKey, finish); else { i += 1; draw(); } };
       $('#introBack').onclick = () => { i -= 1; draw(); };
@@ -1110,6 +1040,47 @@
     };
     return `<section class="card startcard"><div class="sthead"><strong>Pour bien démarrer</strong><span class="stn">${n}/${steps.length}</span><button class="stx-close" data-act="start-hide" aria-label="Masquer ce guide">×</button></div>${steps.map(row).join('')}</section>`;
   }
+  /* ------------------------------------------------------------ flèche guidée sur la vraie accueil (nouveaux arrivants)
+     Un cercle + une phrase sur le prochain geste à faire. Ne bloque rien, disparaît au toucher, 3 apparitions maximum par étape. */
+  let coachEl = null, coachOff = null;
+  function coachClear() { if (coachOff) coachOff(); coachEl?.remove(); coachEl = null; coachOff = null; }
+  function coachShow(key, sel, text) {
+    coachClear();
+    if (window.GPREVIEW || document.querySelector('.modal')) return;
+    let n = 0; try { n = Number(localStorage.getItem('coach:' + key) || 0); } catch { /* sans effet */ }
+    if (n >= 3) return;
+    const target = document.querySelector(sel);
+    const ok = (t) => { if (!t) return false; const r = t.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    if (!ok(target)) return;
+    try { localStorage.setItem('coach:' + key, String(n + 1)); } catch { /* sans effet */ }
+    const wrap = document.createElement('div');
+    wrap.id = 'coach';
+    wrap.innerHTML = `<i class="coach-ring"></i><div class="coach-bub" role="status"><span>${text}</span><button type="button" class="btn small">OK</button></div>`;
+    document.body.appendChild(wrap);
+    coachEl = wrap;
+    const ring = wrap.querySelector('.coach-ring'), bub = wrap.querySelector('.coach-bub');
+    const place = () => {
+      if (!ok(target)) { coachClear(); return; }
+      const r = target.getBoundingClientRect(), pad = 5, H = innerHeight;
+      ring.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
+      const below = r.top < H * 0.5;
+      bub.style.cssText = below ? `top:${r.bottom + 16}px` : `bottom:${H - r.top + 16}px`;
+    };
+    const finir = () => { try { localStorage.setItem('coach:' + key, '9'); } catch { /* sans effet */ } coachClear(); };
+    wrap.querySelector('button').onclick = finir;
+    target.addEventListener('click', finir, { once: true });
+    addEventListener('resize', place);
+    document.addEventListener('scroll', place, true);
+    coachOff = () => { removeEventListener('resize', place); document.removeEventListener('scroll', place, true); target.removeEventListener('click', finir); };
+    place();
+  }
+  // Prochain geste pour un nouvel arrivant : créer une liste, y mettre une idée, puis rejoindre un groupe.
+  function coachHome(mine, people) {
+    if (!mine.length) return coachShow('list', '#topbar [data-act="new-list"]', 'Touchez le <b>+</b> pour créer votre première liste.');
+    if (!mine.some((l) => (l.items?.[0]?.count ?? 0) > 0)) return coachShow('idee', '#view .bigs a.tile, #view .band:not(.new) a', 'Ouvrez votre liste pour y ajouter une première idée.');
+    if (!people.some((r) => r.user_id === me.id)) return coachShow('groupe', '#tabbar a[href="#/groups"]', 'Créez ou rejoignez un <b>groupe</b> : c’est là que vos proches voient vos listes.');
+  }
+
   const ficheCard = (d) => (d === 'err' || ficheFilled(d) ? '' : `<a class="card fichecard" href="#/profile" data-act="fiche-go"><div class="grow"><strong>Ta fiche perso est vide</strong><small>Tes proches ne savent pas quelle taille, quels goûts, quelles allergies : un seul champ suffit pour commencer.</small></div><span class="btn small primary">Remplir</span></a>`);
   async function viewHome(quiet) {
     const gen = ++renderGen;
@@ -1148,6 +1119,7 @@
         ${homeDrawer('mine', 'Mes listes', mine.filter((l) => !l.pinned).length, `<div class="bands">${mine.filter((l) => !l.pinned).map((l) => band(l, 0)).join('')}<button class="band new" data-act="new-list">${ICONS.plus}<span>Nouvelle liste</span></button></div>`)}
         ${homeDrawer('others', 'Chez mes proches', new Set(others.map((l) => l.for_user_id || l.owner_id)).size, others.length ? peopleHtml(others, pend.byList) : '<div class="card empty"><p>Les listes partagées avec toi apparaîtront ici.<br>Rejoins un groupe dans l’onglet Groupes.</p></div>')}`;
       v.querySelectorAll('details[data-hd]').forEach((d) => d.addEventListener('toggle', () => homeDrawerSave(d.dataset.hd, d.open)));
+      setTimeout(() => { if (gen === renderGen && me) coachHome(mine, people); }, 600);   // laisse l'écran s'afficher d'abord
     } catch (e) { fail(e); if (gen === renderGen) v.innerHTML = errBox; }
   }
 
@@ -1331,7 +1303,7 @@
       : `<button class="pot" data-act="pot" data-id="${it.id}"><span class="bar"><i style="width:${Math.min(100, pr ? (got / pr) * 100 : 100)}%"></i></span><small>${eur(got)}${pr ? ' / ' + eur(pr) : ''} · cagnotte</small></button>`;
     const waiting = potOpen && !isOwner && potRow.by_user !== me.id && !(cur.myResp?.has(it.id)) && !(cur.con || []).some((c) => c.item_id === it.id && c.user_id === me.id);
     const wv = waiting ? `<button class="wpill on-card" data-act="pot" data-id="${it.id}">${WAVE}Demande de cagnotte : réponds</button>` : '';
-    return `<article class="item ${!it.image_url && !it.url ? 'note' : ''} ${r && !isOwner ? 'taken' : ''}" data-id="${it.id}" data-price="${it.price != null ? it.price : ''}">${open}${wv}${pot}<div class="foot">${foot}</div></article>`;
+    return `<article class="item ${!it.image_url && !it.url ? 'note' : ''} ${r && !isOwner ? 'taken' : ''} ${ui.hlItem === it.id ? 'bhl' : ''}" data-id="${it.id}" data-price="${it.price != null ? it.price : ''}">${open}${wv}${pot}<div class="foot">${foot}</div></article>`;
   }
 
   async function viewList(id, quiet) {
@@ -1375,9 +1347,10 @@
     ui.bucket = 'all'; ui.q = ''; ui.limit = 9999;
     paintList();
     const t = new Date(it.created_at).getTime();
-    const ids = cur.items.filter((i) => Math.abs(new Date(i.created_at).getTime() - t) < 10 * 60000).map((i) => i.id);
+    const only = ui.hlItem === it.id; // venu de la sélection du Budget : on n'éclaire que ce cadeau
+    const ids = only ? [it.id] : cur.items.filter((i) => Math.abs(new Date(i.created_at).getTime() - t) < 10 * 60000).map((i) => i.id);
     let first = null;
-    ids.forEach((x) => { const el = document.querySelector(`.item[data-id="${x}"]`); if (el) { el.classList.add('fresh'); first = first || el; } });
+    ids.forEach((x) => { const el = document.querySelector(`.item[data-id="${x}"]`); if (el) { if (!only) el.classList.add('fresh'); first = first || el; } });
     const main = document.querySelector(`.item[data-id="${it.id}"]`) || first;
     if (main) setTimeout(() => main.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
     setTimeout(() => document.querySelectorAll('.item.fresh').forEach((e) => e.classList.remove('fresh')), 6000);
@@ -1408,7 +1381,7 @@
         const noPrice = taken.filter((i) => num(i.price) == null).length;
         return `<p class="hint">Ton budget sur cette liste : <b>${eur(total)}</b> pour ${taken.length} cadeau${taken.length > 1 ? 'x' : ''} réservé${taken.length > 1 ? 's' : ''}${noPrice ? ` (${noPrice} sans prix)` : ''}.</p>`;
       })()}`;
-    v.innerHTML = `${sub}
+    v.innerHTML = `${ui.fromBudget ? `<a class="bback" href="#/budget">${ICONS.wallet}<span>← Retour à ma sélection</span></a>` : ''}${sub}
       ${canEdit ? quickBar(list.id, true) : ''}
       ${items.length ? `<div class="filters">${chips}</div>${searchBar}
       <div class="sortbar">${!isOwner && !lotOn ? '<button class="btn small" data-act="lot-start" style="margin-right:auto">Composer un lot</button>' : ''}${canEdit && !selOn && items.length > 1 ? '<button class="btn small" data-act="sel-start" style="margin-right:auto">Sélectionner</button>' : ''}<small>Trier</small><select id="sortSel">${Object.entries(SORTS).map(([k, l]) => `<option value="${k}" ${ui.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
@@ -1802,9 +1775,21 @@
   const banned = (() => { try { return new Set(JSON.parse(localStorage.getItem('budBan') || '[]')); } catch (e) { return new Set(); } })();
   const saveBan = () => { try { localStorage.setItem('budBan', JSON.stringify([...banned])); } catch (e) { /* pas de stockage */ } };
   const bset = () => (bud.cfg.sets[bud.cfg.key] = bud.cfg.sets[bud.cfg.key] || { total: 100, people: {} });
-  const bperson = (id) => (bset().people[id] = bset().people[id] || { on: false, max: 50, n: 0, prio: 2 });
-  const PRIO = { 1: 'Basse', 2: 'Normale', 3: 'Haute' };
   const BMAX = 500;
+  /* tranches de prix (budget total pour une personne) */
+  const BT = [{ lo: 0, hi: 10, l: '0–10 €' }, { lo: 10, hi: 50, l: '10–50 €' }, { lo: 50, hi: 100, l: '50–100 €' }, { lo: 100, hi: BMAX, l: '100 €+' }];
+  const BTARGET = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
+  // anciens réglages (plafond seul) : on les garde comme « budget précis »
+  const bnorm = (c) => { if (c && !c.tiers) { c.tiers = []; c.precise = !!c.on; } return c; };
+  const bperson = (id) => bnorm((bset().people[id] = bset().people[id] || { on: false, max: 50, n: 0, tiers: [], precise: false }));
+  const rangeOf = (c) => (c.precise ? { lo: 0, hi: c.max }
+    : c.tiers.length ? { lo: BT[Math.min(...c.tiers)].lo, hi: BT[Math.max(...c.tiers)].hi } : { lo: 0, hi: BMAX });
+  const rangeLabel = (c) => {
+    if (c.precise) return 'jusqu’à ' + (c.max >= BMAX ? BMAX + ' €+' : c.max + ' €');
+    if (!c.tiers.length) return 'sans limite';
+    const r = rangeOf(c);
+    return r.hi >= BMAX ? r.lo + ' € et +' : r.lo + ' à ' + r.hi + ' €';
+  };
 
   /* sac à dos : meilleure combinaison de prix qui tient dans le budget (favoris privilégiés) */
   function knap(cands, cap) {
@@ -1847,10 +1832,10 @@
   const keyOf = (a) => a.map((i) => i.id).sort().join('|');
 
   /* 3 propositions pour une personne : haut de budget, équilibrée, économique */
-  function proposalsFor(cands, cap, n, rnd, avoid) {
+  function proposalsFor(cands, cap, n, rnd, avoid, floor = 0) {
     const sizes = n === 0 ? [1, 2, 3, 4, 5] : n === 4 ? [4, 5, 6] : [n];
     const pool = new Map();
-    const add = (a) => { if (a && a.length && sumOf(a) <= cap) pool.set(keyOf(a), a); };
+    const add = (a) => { if (a && a.length && sumOf(a) <= cap && sumOf(a) >= floor) pool.set(keyOf(a), a); };
     for (let t = 0; t < 400; t++) {
       const k = sizes[Math.floor(rnd() * sizes.length)];
       const sh = [...cands].sort((a, b) => prio(b) - prio(a) || rnd() - 0.5);
@@ -1891,28 +1876,29 @@
     seed = seed || Date.now();
     const { people } = bud.data;
     const chosen = people.filter((p) => bset().people[p.id]?.on);
-    const prio = (p) => bset().people[p.id].prio || 2;
     const rnd = rngOf(seed);
     bud.seen = bud.seen || {};
     const base = chosen.map((p) => {
-      const c = bset().people[p.id];
+      const c = bnorm(bset().people[p.id]);
+      const rg = rangeOf(c);
       const already = p.mine.reduce((a, i) => a + (num(i.price) || 0), 0);
-      const cap = c.max - already;
+      const cap = rg.hi - already;
+      const floor = Math.max(0, rg.lo - already);
       const cands = p.cands.filter((i) => i.price <= cap && !banned.has(i.id));
-      const pr = cap > 0 ? proposalsFor(cands, cap, c.n || 0, rnd, bud.seen[p.id] || new Set()) : { tiers: [null, null, null], none: true };
-      return { p, max: c.max, n: c.n || 0, already, pr };
+      const pr = cap > 0 ? proposalsFor(cands, cap, c.n || 0, rnd, bud.seen[p.id] || new Set(), floor) : { tiers: [null, null, null], none: true };
+      return { p, max: rg.hi, lo: rg.lo, label: rangeLabel(c), n: c.n || 0, already, pr };
     });
     const total = Number(bset().total || 0);
     const tiers = [0, 1, 2].map((t) => {
       const out = base.map((b) => {
         const picks = b.pr.tiers[t] ? [...b.pr.tiers[t]] : [];
-        return { p: b.p, max: b.max, n: b.n, already: b.already, picks, spent: sumOf(picks), none: b.pr.none };
+        return { p: b.p, max: b.max, lo: b.lo, label: b.label, n: b.n, already: b.already, picks, spent: sumOf(picks), none: b.pr.none };
       });
       const planned = () => out.reduce((x, o) => x + o.already + o.spent, 0);
-      // budget global insuffisant : on retire d'abord chez les priorités basses, en commençant par le plus cher
+      // budget global insuffisant : on retire le cadeau le plus cher, chez la personne qui en a le plus dépensé
       const dropped = [];
       while (planned() > total) {
-        const o = out.filter((x) => x.picks.length).sort((a, b) => prio(a.p) - prio(b.p) || b.spent - a.spent)[0];
+        const o = out.filter((x) => x.picks.length).sort((a, b) => b.spent - a.spent)[0];
         if (!o) break;
         const worst = [...o.picks].sort((a, b) => b.price - a.price)[0];
         o.picks = o.picks.filter((i) => i !== worst); o.spent -= worst.price; dropped.push(worst);
@@ -1960,28 +1946,30 @@
       <div class="seg" style="margin-bottom:10px;flex-wrap:wrap">${keys.map(([k, n]) => `<button type="button" class="chip ${bud.cfg.key === k ? 'on' : ''}" data-act="bkey" data-k="${esc(k)}">${esc(n)}</button>`).join('')}</div>
       <div class="card" style="display:grid;gap:10px">
         <label>Budget global (€)<input id="budTotal" type="number" inputmode="decimal" min="0" step="5" value="${esc(bset().total)}"></label>
-        <p class="muted" style="font-size:.88rem">Pour chaque personne, règle un budget et, si tu veux, un nombre de cadeaux. L’appli te propose 3 sélections prises dans ses listes. La priorité sert seulement à décider qui garde ses cadeaux si le budget global ne suffit pas.</p>
+        <p class="muted" style="font-size:.88rem">Pour chaque personne, règle un budget et, si tu veux, un nombre de cadeaux. Choisis une tranche de prix (ou rien : pas de limite) et, si tu veux, un nombre de cadeaux. L’appli te propose 3 sélections prises dans ses listes.</p>
       </div>
       <h2 class="section-title">À qui offrir ?</h2>
       ${people.length ? people.map((p) => {
-        const c = bset().people[p.id] || {};
+        const c = bnorm(bset().people[p.id] || {});
         return `<div class="person ${c.on ? 'sel' : ''}"><label class="row pick-row"><input type="checkbox" data-bp="${p.id}" ${c.on ? 'checked' : ''}>${avatarHtml({ first_name: p.name, avatar_url: p.avatar })}<div class="grow"><strong class="pname">${esc(p.name)}</strong><small class="pgroups">${[...p.groups].map(esc).join(' · ') || 'Liste partagée'}</small></div><span class="count">${p.cands.length}</span></label>
-          ${c.on ? `<small class="blabel">Budget (plafond pour ${esc(p.name)})</small><div class="range2" data-p="${p.id}"><div class="rv"><b>${c.max >= BMAX ? BMAX + ' €+' : c.max + ' €'}</b></div>
-            <div class="rwrap"><div class="rtrack"><i></i></div><input type="range" class="hi" min="0" max="${BMAX}" step="5" value="${c.max}" aria-label="Budget"></div></div>
-          <div class="seg"><small style="align-self:center">Nombre de cadeaux</small>${[[0, 'Peu importe'], [1, '1'], [2, '2'], [3, '3'], [4, '4+']].map(([n, l]) => `<button type="button" class="chip ${(c.n || 0) === n ? 'on' : ''}" data-act="bcount" data-p="${p.id}" data-n="${n}">${l}</button>`).join('')}</div>
-          <div class="seg"><small style="align-self:center">Priorité</small>${[1, 2, 3].map((n) => `<button type="button" class="chip ${(c.prio || 2) === n ? 'on' : ''}" data-act="bprio" data-p="${p.id}" data-n="${n}">${PRIO[n]}</button>`).join('')}</div>` : ''}
+          ${c.on ? `<small class="blabel">Budget pour ${esc(p.name)}</small>
+          <div class="seg btiers ${c.precise ? 'dim' : ''}">${BT.map((t, i) => `<button type="button" class="chip ${!c.precise && c.tiers.includes(i) ? 'on' : ''}" data-act="bband" data-p="${p.id}" data-i="${i}">${t.l}</button>`).join('')}</div>
+          <button type="button" class="bprec ${c.precise ? 'open' : ''}" data-act="bprec" data-p="${p.id}" aria-expanded="${!!c.precise}"><span class="chev">▾</span> Budget précis ${BTARGET}</button>
+          ${c.precise ? `<div class="range2" data-p="${p.id}"><div class="rv"><b>${c.max >= BMAX ? BMAX + ' €+' : c.max + ' €'}</b></div>
+            <div class="rwrap"><div class="rtrack"><i></i></div><input type="range" class="hi" min="0" max="${BMAX}" step="5" value="${c.max}" aria-label="Budget précis"></div></div>` : ''}
+          <div class="seg"><small style="align-self:center">Nombre de cadeaux</small>${[[0, 'Peu importe'], [1, '1'], [2, '2'], [3, '3'], [4, '4+']].map(([n, l]) => `<button type="button" class="chip ${(c.n || 0) === n ? 'on' : ''}" data-act="bcount" data-p="${p.id}" data-n="${n}">${l}</button>`).join('')}</div></div>` : ''}
           ${p.noPrice ? `<small>${p.noPrice} cadeau${p.noPrice > 1 ? 'x' : ''} sans prix : ignoré${p.noPrice > 1 ? 's' : ''}.</small>` : ''}
         </div>`;
       }).join('') : '<div class="card empty"><p>Aucune liste de proche pour l’instant.<br>Rejoins un groupe pour voir leurs listes.</p></div>'}
       <button class="btn primary block" data-act="bplan" ${people.some((p) => bset().people[p.id]?.on) ? '' : 'disabled'}>Proposer une sélection</button>
-      ${plan ? (() => { const t = plan.tiers[bud.tier ?? 2]; return `<h2 class="section-title">Ma sélection</h2>
+      ${plan ? (() => { const t = plan.tiers[bud.tier ?? 2]; return `<h2 class="section-title" id="bsel">Ma sélection</h2>
         <div class="seg" style="margin-bottom:10px">${plan.tiers.map((x, i) => `<button type="button" class="chip ${(bud.tier ?? 2) === i ? 'on' : ''}" data-act="btier" data-i="${i}">${x.name} · ${eur(x.planned)}</button>`).join('')}</div>
         <div class="card bsum"><div><small>Total prévu</small><strong class="${t.planned > t.total ? 'over' : ''}">${eur(t.planned)}</strong></div><div><small>Budget global</small><strong>${eur(t.total)}</strong></div></div>
         ${t.already ? `<p class="hint">Dont ${eur(t.already)} déjà réservés pour ces personnes.</p>` : ''}
-        ${t.dropped.length ? `<p class="hint">Le budget global ne suffit pas pour tout le monde : j’ai retiré ${t.dropped.length} cadeau${t.dropped.length > 1 ? 'x' : ''}, d’abord chez les priorités basses.</p>` : ''}
-        ${t.out.map((o) => `<div class="card"><div class="rgroup"><strong>${esc(o.p.name)}</strong><span>${eur(o.already + o.spent)} · budget ${o.max} €${o.n ? ' · ' + (o.n === 4 ? '4 cadeaux ou plus' : o.n + ' cadeau' + (o.n > 1 ? 'x' : '')) : ''}</span></div>
-          ${o.picks.length ? `<div class="thumbs">${o.picks.map((i) => `<div class="tw"><a class="thumb" href="#/list/${i.list_id}" aria-label="${esc(i.title)}"><span class="timg">${safeUrl(i.image_url) ? `<img src="${esc(i.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ICONS.gift}<b class="tprice">${eur(i.price)}</b>${prio(i) ? `<b class="thearts">${hearts(prio(i))}</b>` : ''}</span><small>${esc(i.title)}</small></a><button type="button" class="tx" data-act="bban" data-p="${o.p.id}" data-id="${i.id}" aria-label="Pas d’inspiration : remplacer ce cadeau">×</button></div>`).join('')}</div>` + `<button class="btn small primary" data-act="breserve" data-p="${o.p.id}" style="margin-top:8px">Réserver ces ${o.picks.length} cadeau${o.picks.length > 1 ? 'x' : ''}</button>`
-            : `<small>${o.none ? (o.n ? `Impossible de trouver ${o.n === 4 ? '4 cadeaux ou plus' : o.n + ' cadeau' + (o.n > 1 ? 'x' : '')} dans ce budget. Augmente le budget, change le nombre de cadeaux ou ajoute des idées à sa liste.` : 'Rien ne rentre dans ce budget. Augmente-le ou ajoute une idée à sa liste.') : 'Retiré pour rester dans ton budget global.'}</small>`}</div>`).join('')}
+        ${t.dropped.length ? `<p class="hint">Le budget global ne suffit pas pour tout le monde : j’ai retiré ${t.dropped.length} cadeau${t.dropped.length > 1 ? 'x' : ''}, en commençant par les plus chers.</p>` : ''}
+        ${t.out.map((o) => `<div class="card"><div class="rgroup"><strong>${esc(o.p.name)}</strong><span>${eur(o.already + o.spent)} · budget ${esc(o.label)}${o.n ? ' · ' + (o.n === 4 ? '4 cadeaux ou plus' : o.n + ' cadeau' + (o.n > 1 ? 'x' : '')) : ''}</span></div>
+          ${o.picks.length ? `<div class="thumbs">${o.picks.map((i) => `<div class="tw"><a class="thumb" href="#/list/${i.list_id}/${i.id}" data-act="bopen" data-list="${i.list_id}" data-id="${i.id}" aria-label="${esc(i.title)}"><span class="timg">${safeUrl(i.image_url) ? `<img src="${esc(i.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ICONS.gift}<b class="tprice">${eur(i.price)}</b>${prio(i) ? `<b class="thearts">${hearts(prio(i))}</b>` : ''}</span><small>${esc(i.title)}</small></a><button type="button" class="tx" data-act="bban" data-p="${o.p.id}" data-id="${i.id}" aria-label="Pas d’inspiration : remplacer ce cadeau">×</button></div>`).join('')}</div>` + `<button class="btn small primary" data-act="breserve" data-p="${o.p.id}" style="margin-top:8px">Réserver ces ${o.picks.length} cadeau${o.picks.length > 1 ? 'x' : ''}</button>`
+            : `<small>${o.done ? 'Tout est déjà réservé pour cette personne. Relance une proposition pour en avoir d’autres.' : o.none ? (o.n ? `Impossible de trouver ${o.n === 4 ? '4 cadeaux ou plus' : o.n + ' cadeau' + (o.n > 1 ? 'x' : '')} dans ce budget. Augmente le budget, change le nombre de cadeaux ou ajoute des idées à sa liste.` : 'Rien ne rentre dans ce budget. Augmente-le ou ajoute une idée à sa liste.') : 'Retiré pour rester dans ton budget global.'}</small>`}</div>`).join('')}
         <button class="btn block" data-act="bplan">Une autre proposition</button>
         ${banned.size ? `<button class="btn small block" data-act="bban-reset" style="margin-top:8px">Remettre les ${banned.size} cadeau${banned.size > 1 ? 'x' : ''} écarté${banned.size > 1 ? 's' : ''} dans les propositions</button>` : ''}`; })() : ''}`;
     $$('.range2', v).forEach(syncRange);
@@ -1994,6 +1982,21 @@
     return [0, mx, c];
   }
 
+  function pruneRes() {
+    const byId = new Map(bud.data.people.map((p) => [p.id, p]));
+    bud.res.tiers.forEach((t) => {
+      t.out.forEach((o) => {
+        const np = byId.get(o.p.id); if (!np) return;
+        const ok = new Set(np.cands.map((i) => i.id)), before = o.picks.length;
+        o.p = np; o.picks = o.picks.filter((i) => ok.has(i.id));
+        if (before && !o.picks.length) o.done = true;
+        o.already = np.mine.reduce((a, i) => a + (num(i.price) || 0), 0); o.spent = sumOf(o.picks);
+      });
+      t.planned = t.out.reduce((x, o) => x + o.already + o.spent, 0);
+      t.spent = t.out.reduce((x, o) => x + o.spent, 0); t.already = t.out.reduce((x, o) => x + o.already, 0);
+    });
+  }
+
   async function viewBudget(quiet) {
     const gen = ++renderGen;
     const v = shell({ title: 'Budget cadeaux', tab: 'budget' });
@@ -2001,8 +2004,13 @@
     try {
       await loadBudget();
       if (gen !== renderGen) return;
-      if (!quiet) bud.res = null;
+      let keep = false;
+      if (!quiet) {
+        // retour depuis une liste : on garde la sélection (30 min), mise à jour des cadeaux déjà réservés
+        if (bud.res && Date.now() - (bud.resAt || 0) < 30 * 60000) { pruneRes(); keep = true; } else bud.res = null;
+      }
       paintBudget();
+      if (keep) setTimeout(() => document.getElementById('bsel')?.scrollIntoView({ block: 'start' }), 60);
     } catch (e) { fail(e); if (gen === renderGen) v.innerHTML = errBox; }
   }
 
@@ -2657,7 +2665,25 @@
     },
     byear: (el) => { ui.bilanYear = Number(el.dataset.y); refresh(); },
     bkey: (el) => { bud.cfg.key = el.dataset.k; saveBud(); bud.res = null; paintBudget(); },
-    bprio: (el) => { bperson(el.dataset.p).prio = Number(el.dataset.n); saveBud(); bud.res = null; paintBudget(); },
+    bband: (el) => {
+      const c = bperson(el.dataset.p), i = Number(el.dataset.i);
+      c.precise = false;
+      const lo = c.tiers.length ? Math.min(...c.tiers) : -9, hi = c.tiers.length ? Math.max(...c.tiers) : -9;
+      if (c.tiers.length === 1 && c.tiers[0] === i) c.tiers = [];
+      else if (c.tiers.length && (i === lo - 1 || i === hi + 1)) c.tiers = [...c.tiers, i].sort((a, b) => a - b);
+      else c.tiers = [i];
+      saveBud(); bud.res = null; paintBudget();
+    },
+    bprec: (el) => {
+      const c = bperson(el.dataset.p);
+      if (!c.precise && c.tiers.length) c.max = Math.min(rangeOf(c).hi, BMAX);
+      c.precise = !c.precise;
+      saveBud(); bud.res = null; paintBudget();
+    },
+    bopen: (el) => {
+      ui.hlItem = el.dataset.id; ui.fromBudget = true;
+      location.hash = '#/list/' + el.dataset.list + '/' + el.dataset.id;
+    },
     bcount: (el) => { bperson(el.dataset.p).n = Number(el.dataset.n); saveBud(); bud.res = null; paintBudget(); },
     bban: (el) => {
       const t = bud.res.tiers[bud.tier ?? 2], o = t.out.find((x) => x.p.id === el.dataset.p);
@@ -2665,7 +2691,8 @@
       banned.add(gone.id); saveBan();
       o.picks = o.picks.filter((i) => i !== gone); o.spent -= gone.price; t.planned -= gone.price; t.spent -= gone.price;
       const room = Math.min(o.max - o.already - o.spent, t.total - t.planned);
-      const next = o.p.cands.filter((i) => !banned.has(i.id) && !o.picks.some((x) => x.id === i.id) && i.price <= room)
+      const fits = (i) => !banned.has(i.id) && !o.picks.some((x) => x.id === i.id) && i.price <= room;
+      const next = (o.p.cands.filter((i) => fits(i) && o.already + o.spent + i.price >= (o.lo || 0)).length ? o.p.cands.filter((i) => fits(i) && o.already + o.spent + i.price >= (o.lo || 0)) : o.p.cands.filter(fits))
         .sort((a, b) => prio(b) - prio(a) || Math.abs(a.price - gone.price) - Math.abs(b.price - gone.price))[0];
       if (next) { o.picks.push(next); o.spent += next.price; t.planned += next.price; t.spent += next.price; toast('Remplacé par « ' + next.title + ' »'); }
       else toast('Plus de remplaçant dans ce budget');
@@ -2673,7 +2700,7 @@
     },
     'bban-reset': () => { banned.clear(); saveBan(); bud.res = null; paintBudget(); toast('Cadeaux écartés remis dans les propositions'); },
     btier: (el) => { bud.tier = Number(el.dataset.i); paintBudget(); },
-    bplan: () => { const again = !!bud.res; bud.res = planBudget(); if (!again) bud.tier = 2; paintBudget(); if (!again) window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); },
+    bplan: () => { const again = !!bud.res; bud.res = planBudget(); bud.resAt = Date.now(); if (!again) bud.tier = 2; paintBudget(); if (!again) window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); },
     breserve: async (el) => {
       const o = bud.res.tiers[bud.tier ?? 2].out.find((x) => x.p.id === el.dataset.p);
       if (!o || !o.picks.length) return;
@@ -3135,6 +3162,7 @@
     lastHash = hash;
     badgeSoon();
     const [, a, b, c3] = hash.split('/');
+    if (!(a === 'list' && c3)) { ui.hlItem = null; ui.fromBudget = false; } // le repère du Budget ne vit que le temps de la visite
     document.body.classList.toggle('simple', a === 's');
     if (!me) { viewCache = {}; if (a === 'join' && b) localStorage.setItem('pendingJoin', b); return renderAuth(); }
     try { localStorage.setItem('hadAccount', '1'); } catch { /* sans effet */ }
@@ -3270,8 +3298,8 @@
     const SCREENS = [
       ['Installation de l’appli', () => play(() => window.Installe && window.Installe.apercu && window.Installe.apercu())],
       ['Présentation (question + cartes)', () => play(() => renderIntro(openMenu))],
-      ['Visite jouable (les deux)', () => play(() => openVisite('both', openMenu))],
-      ['Visite jouable (offrir)', () => play(() => openVisite('give', openMenu))],
+      ['Visite en images (les deux)', () => play(() => openVisite('both', openMenu))],
+      ['Visite en images (offrir)', () => play(() => openVisite('give', openMenu))],
       ['Créer un compte', () => play(() => renderAuth(true, 'signup'))],
       ['Se connecter', () => play(() => renderAuth(true, 'login'))],
       ['« Bienvenue ! » (prénom)', () => play(() => renderProfileSetup())],

@@ -8,19 +8,21 @@
 - Traiter les avertissements de sécurité de Supabase
 - Piste : choisir par groupe si la section Maison est visible
 
-## 0.69 — 2026-12-18 — Visite jouable
-### Nouveautés
-- Une visite où l'on touche vraiment : une fausse appli fait essayer les gestes clés (créer une liste, ajouter une idée, mettre un cœur, inviter, réserver sans spoil). Le parcours s'adapte au choix de départ (4, 5 ou 6 gestes) et rien n'est enregistré.
-- La visite se lance à la fin de la présentation, avant la création du compte, et se rejoue depuis Réglages (« Revoir la visite »). « Passer la visite » reste toujours visible.
-
-## 0.68 — 2026-12-18 — Présentation plus simple à l'arrivée
+## 0.69 — 2026-12-18 — Présentation, visite en images et flèche guidée
 ### Nouveautés
 - À l'arrivée dans l'appli, une question remplace les 4 cartes : « Qu'est-ce qui vous amène ? » (noter mes envies, offrir à mes proches, ou les deux). Selon la réponse, 2 ou 3 cartes courtes s'affichent, avec « Retour » et « Passer » toujours accessibles.
-- Les cartes sont plus courtes et expliquent aussi la réservation sans spoil.
+- La visite de l'appli devient un défilé de vraies captures d'écran (créer une liste, ajouter une idée, mettre des cœurs, inviter, réserver sans spoil) : un cercle montre le geste, une phrase l'explique, et on fait glisser. Le parcours s'adapte au choix de départ (4 ou 5 écrans). « Passer » reste toujours visible, et la visite se rejoue depuis Réglages (« Revoir la visite »).
+- Après la création du compte, un cercle et une courte phrase montrent le prochain geste sur la vraie page d'accueil : créer une première liste, y ajouter une idée, puis rejoindre un groupe. Il disparaît au toucher et ne s'affiche que trois fois par étape.
 
 ### Correctifs
-- L'ancienne visite guidée (fausse appli de 20 étapes) est supprimée : elle ne se lance plus à la première connexion, le bouton « Revoir la visite guidée » disparaît des réglages et les boutons « Voir comment ça marche » des nouveautés aussi.
+- L'ancienne visite guidée (fausse appli de 20 étapes) est supprimée : elle ne se lance plus à la première connexion, le bouton « Revoir la visite guidée » et les boutons « Voir comment ça marche » des nouveautés disparaissent.
 - Le numéro de version affiché dans Réglages est de nouveau aligné sur le journal des versions.
+
+## 0.68 — 2026-12-18 — Budget simplifié
+### Nouveautés
+- Budget par personne : quatre tranches de prix (0–10 €, 10–50 €, 50–100 €, 100 €+), à choisir ou non. Rien de coché veut dire « pas de limite ». Une flèche « Budget précis » déplie le curseur pour fixer le montant exact.
+- Les priorités par personne disparaissent. Si le budget global ne suffit pas, l'appli retire d'abord les cadeaux les plus chers.
+- Toucher un cadeau de la sélection ouvre la liste de la personne, avec ce cadeau mis en surbrillance, et un bandeau « Retour à ma sélection » ramène au Budget, sélection conservée (30 minutes).
 
 ## 0.67 — 2026-12-18 — Écran de bienvenue qui revenait à chaque ouverture
 ### Correctifs
