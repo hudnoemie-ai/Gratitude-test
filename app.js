@@ -125,13 +125,16 @@
   /* ------------------------------------------------------------ visite en images : de vraies captures de l'appli, à faire glisser
      Chaque écran a un cercle sur le geste à faire et une phrase. choix = 'me' | 'give' | 'both' (question de départ). */
   const VISITE = {
-    liste: { img: 'accueil', ring: [71.28, 1.79, 11.28, 5.64], t: 'Créez une liste', p: 'Touchez le <b>+</b> : une liste pour vos envies, ou pour garder des idées pour un proche.' },
+    liste: { img: 'accueil', ring: [71.28, 1.79, 11.28, 5.64], t: 'Créez une liste', p: 'Touchez le <b>+</b> en haut à droite.' },
+    choix: { img: 'choix', ring: [4.1, 76.83, 91.79, 9.28], t: 'Choisissez le type', p: 'La <b>liste normale</b> se partage avec votre groupe. La liste secrète est fermée par un code, pour vos envies cachées.' },
+    formulaire: { img: 'formulaire', ring: [4.1, 42.9, 91.79, 29.94], t: 'Donnez-lui un nom', p: 'Un nom (« Noël 2026 »), puis <b>pour qui</b> : pour moi, ou pour un proche dont vous gardez les idées.' },
+    partage: { img: 'partage', ring: [4.1, 67.4, 91.79, 20.6], t: 'Partagez-la', p: 'Une liste est <b>privée</b> par défaut. Choisissez « Visible dans un ou plusieurs groupes », cochez le groupe, puis <b>Enregistrer</b>.' },
     idee: { img: 'liste', ring: [4.1, 23.62, 91.79, 6.31], t: 'Ajoutez une idée', p: 'Tapez ce qui vous plaît, ajoutez une photo ou collez un lien. Rien de plus.' },
     coeur: { img: 'liste', ring: [7.69, 46.75, 16.15, 3.46], t: 'Mettez des cœurs', p: 'Un, deux ou trois cœurs : vos proches voient ce que vous voulez vraiment.' },
     inviter: { img: 'inviter', ring: [8.21, 15.79, 83.59, 6.31], t: 'Invitez votre famille', p: 'Un lien ou un code, et ils rejoignent votre groupe. Chacun garde ses propres listes.' },
     reserver: { img: 'reserver', ring: [6.67, 54.83, 39.23, 4.73], t: 'Réservez sans spoil', p: '« Je le prends » : les autres voient qu’il est pris, mais jamais la personne concernée.' }
   };
-  const VISITE_FLOW = { me: ['liste', 'idee', 'coeur', 'inviter'], give: ['liste', 'idee', 'inviter', 'reserver'], both: ['liste', 'idee', 'coeur', 'inviter', 'reserver'] };
+  const VISITE_FLOW = { me: ['liste', 'choix', 'formulaire', 'partage', 'idee', 'coeur', 'inviter'], give: ['liste', 'choix', 'formulaire', 'partage', 'idee', 'inviter', 'reserver'], both: ['liste', 'choix', 'formulaire', 'partage', 'idee', 'coeur', 'inviter', 'reserver'] };
   function openVisite(choix, done) {
     document.getElementById('visite')?.remove();
     const flow = VISITE_FLOW[choix] || VISITE_FLOW.both;
@@ -163,7 +166,7 @@
   }
 
   /* ------------------------------------------------------------ réglages */
-  const APP_VERSION = '0.69';
+  const APP_VERSION = '0.70';
   const getTheme = () => localStorage.getItem('theme') || 'auto';
   /* ---- thèmes de saison : couleurs + décors (désactivables dans Réglages) ---- */
   const { SEASONS, FETES, seasonNow } = window.GTheme;
@@ -317,7 +320,7 @@
   // Règle : un changement important = une entrée ici (big: true déclenche la fenêtre « Quoi de neuf ? » pour tout le monde).
   const NEWS = [
     { id: '2026-12-18a', big: false, date: '18 décembre 2026', title: 'La visite en images', items: [
-      { t: 'Revoir la visite', p: 'Les écrans clés de l’appli en vraies captures, à faire glisser : créer une liste, ajouter une idée, mettre des cœurs, inviter, réserver sans spoil. Tu la retrouves dans Réglages → Bilan et aide.' }
+      { t: 'Revoir la visite', p: 'Les écrans clés de l’appli en vraies captures, à faire glisser : créer et partager une liste, ajouter une idée, mettre des cœurs, inviter, réserver sans spoil. Tu la retrouves dans Réglages → Bilan et aide.' }
     ] },
     { id: '2026-12-16m', big: false, date: '16 décembre 2026', title: 'Les médailles font la fête', items: [
       { t: 'Une animation à chaque médaille gagnée', p: 'Sur n’importe quel écran, la médaille s’affiche en grand, tourne sur elle-même et des confettis tombent. Un appui pour continuer, ou pour aller voir toutes tes médailles.' }

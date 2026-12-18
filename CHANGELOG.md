@@ -8,6 +8,10 @@
 - Traiter les avertissements de sécurité de Supabase
 - Piste : choisir par groupe si la section Maison est visible
 
+## 0.70 — 2026-12-18 — Visite détaillée : créer et partager une liste
+### Nouveautés
+- La visite explique maintenant la création d'une liste en trois écrans (choisir le type, donner un nom et dire pour qui, choisir qui la voit) avec de vraies captures du formulaire. Elle précise qu'une liste est privée par défaut et comment la partager avec un groupe. La visite compte 7 ou 8 écrans selon le choix de départ.
+
 ## 0.69 — 2026-12-18 — Présentation, visite en images et flèche guidée
 ### Nouveautés
 - À l'arrivée dans l'appli, une question remplace les 4 cartes : « Qu'est-ce qui vous amène ? » (noter mes envies, offrir à mes proches, ou les deux). Selon la réponse, 2 ou 3 cartes courtes s'affichent, avec « Retour » et « Passer » toujours accessibles.
